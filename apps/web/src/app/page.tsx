@@ -12,7 +12,6 @@ import {
   MapPin,
   Navigation,
   PhoneOff,
-  ShieldCheck,
   Smartphone,
   Users,
 } from "lucide-react";
@@ -35,7 +34,7 @@ import {
 
 export default function HomePage() {
   const router = useRouter();
-  const { user, demoUsers, switchUser } = useAuth();
+  const { demoUsers, switchUser } = useAuth();
   const { data: liveRes } = useLiveBuses();
   const { data: pricingRes } = usePricing();
   const [streamBuses, setStreamBuses] = useState<LiveBusPosition[]>([]);
@@ -307,115 +306,81 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Workspaces / Access Switcher */}
+      {/* Customer Portals */}
       <section id="workspaces" className="border-y border-border bg-[#FFFBF7]">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-xl space-y-2">
               <p className="text-xs font-bold uppercase tracking-wider text-primary">
-                Role-Based Workspaces
+                Built for Schools &amp; Families
               </p>
               <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-                Jump straight into any BusRide workspace
+                Two tailored experiences, synced in real time
               </h2>
               <p className="text-sm text-muted-foreground">
-                Currently signed in as{" "}
-                <strong className="text-foreground">{user?.name ?? "Super Admin"}</strong> (
-                <code className="font-mono text-xs text-primary">{user?.role ?? "super_admin"}</code>
-                ). Switch access at any time.
+                Open the school transport dashboard or preview the parent mobile experience.
               </p>
             </div>
             <Button variant="outline" asChild>
-              <Link href="/login">View all 12 role accounts</Link>
+              <Link href="/login">Sign in to your account</Link>
             </Button>
           </div>
 
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
-            <div className="flex flex-col justify-between rounded-2xl border border-border bg-white p-6 shadow-soft">
+          <div className="mt-8 grid gap-6 md:grid-cols-2">
+            <div className="flex flex-col justify-between rounded-2xl border border-border bg-white p-7 shadow-soft">
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary-soft text-primary">
                     <Users className="h-5 w-5" />
                   </span>
-                  <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
-                    School Staff
+                  <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-accent-foreground">
+                    For Schools
                   </span>
                 </div>
-                <h3 className="mt-4 text-lg font-bold text-foreground">School Dashboard</h3>
-                <p className="mt-1.5 text-sm text-muted-foreground">
-                  Manage buses, routes, drivers, student rosters, live trips, and parent notices.
+                <h3 className="mt-5 text-xl font-bold text-foreground">School Dashboard</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  Manage buses, routes, drivers, student rosters, live trips, attendance, and
+                  parent announcements from one calm control view.
                 </p>
               </div>
-              <div className="mt-6 flex gap-2">
+              <div className="mt-7 flex flex-wrap gap-2.5">
                 <Button
                   className="flex-1"
                   onClick={() => void openWorkspaceAs("school_owner")}
                 >
-                  Open as Owner
+                  Open School Portal
                 </Button>
                 <Button
                   variant="outline"
                   onClick={() => void openWorkspaceAs("school_viewer")}
                 >
-                  Viewer
+                  Read-only view
                 </Button>
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-2xl border border-border bg-white p-6 shadow-soft">
+            <div className="flex flex-col justify-between rounded-2xl border border-border bg-white p-7 shadow-soft">
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary-soft text-primary">
                     <Smartphone className="h-5 w-5" />
                   </span>
-                  <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
-                    Parents
+                  <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-accent-foreground">
+                    For Parents
                   </span>
                 </div>
-                <h3 className="mt-4 text-lg font-bold text-foreground">Parent App</h3>
-                <p className="mt-1.5 text-sm text-muted-foreground">
-                  Mobile-first child cards, live bus map, ETA alerts, absence reports, and pickup
-                  passes.
+                <h3 className="mt-5 text-xl font-bold text-foreground">Parent App</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  Mobile-first live bus tracking, arrival countdowns, boarding alerts, absence
+                  reporting, and verified pickup passes.
                 </p>
               </div>
-              <div className="mt-6">
+              <div className="mt-7">
                 <Button
                   className="w-full"
                   onClick={() => void openWorkspaceAs("guardian")}
                 >
-                  Open as Parent
-                </Button>
-              </div>
-            </div>
-
-            <div className="flex flex-col justify-between rounded-2xl border border-border bg-white p-6 shadow-soft">
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary-soft text-primary">
-                    <ShieldCheck className="h-5 w-5" />
-                  </span>
-                  <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
-                    Platform Team
-                  </span>
-                </div>
-                <h3 className="mt-4 text-lg font-bold text-foreground">Platform Console</h3>
-                <p className="mt-1.5 text-sm text-muted-foreground">
-                  Multi-school operations, role permissions, fleet telemetry, billing, CMS, and audit
-                  logs.
-                </p>
-              </div>
-              <div className="mt-6 flex gap-2">
-                <Button
-                  className="flex-1"
-                  onClick={() => void openWorkspaceAs("super_admin")}
-                >
-                  Super Admin
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => void openWorkspaceAs("ops_admin")}
-                >
-                  Ops
+                  Open Parent App
                 </Button>
               </div>
             </div>
@@ -512,9 +477,6 @@ export default function HomePage() {
             </Link>
             <Link href="/p/home" className="hover:text-foreground">
               Parent App
-            </Link>
-            <Link href="/platform/overview" className="hover:text-foreground">
-              Platform Console
             </Link>
             <Link href="/login" className="hover:text-foreground">
               Sign in
