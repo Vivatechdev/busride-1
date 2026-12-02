@@ -1,22 +1,253 @@
 {
   "app": {
     "name": "BusRide",
-    "tagline": "Bibiyar bas din makaranta kai tsaye"
+    "tagline": "Bibiyar bas din makaranta kai tsaye don makarantu da iyaye a Najeriya",
+    "loggedActionHint": "Ana adana wannan aikin a cikin kundin bincike."
   },
   "common": {
     "loading": "Ana loda bayanai…",
     "retry": "Sake gwadawa",
-    "save": "Ajiye",
+    "save": "Ajiye canje-canje",
     "cancel": "Soke",
     "confirm": "Tabbatar",
+    "delete": "Goge",
+    "searchPlaceholder": "Bincika bayanai…",
+    "exportCsv": "Fitar da CSV",
+    "reveal": "Bayyana",
+    "hide": "Ɓoye",
+    "maskedHint": "An ɓoye don sirri. Bayyanawa yana yin rajista.",
+    "columns": "Ginshiƙai",
+    "selected": "An zaɓi {{count}}",
+    "rowsPerPage": "Layuka",
+    "pageOf": "Shafi {{page}} cikin {{totalPages}}",
+    "reasonLabel": "Dalili (dole)",
+    "reasonPlaceholder": "Yi bayanin dalilin yin wannan aiki…",
+    "typeToConfirm": "Rubuta {{phrase}} don tabbatarwa",
+    "unsavedWarning": "Kana da canje-canjen da ba a ajiye ba. Ka tabbata kana son fita?",
+    "backHome": "Koma BusRide",
+    "signOut": "Fita",
     "signIn": "Shiga",
-    "signOut": "Fita"
+    "switchAccess": "Sauya izini",
+    "openDashboard": "Buɗe Dashboard",
+    "language": "Harshe",
+    "justNow": "Yanzu-yanzu"
+  },
+  "states": {
+    "loadingTitle": "Ana kawo bayanai kai tsaye",
+    "loadingBody": "Da fatan za a jira kaɗan yayin da muke loda wannan shafi.",
+    "emptyTitle": "Babu komai tukuna",
+    "emptyBody": "Babu bayanin da ya dace da bincikenka, ko ba a ƙirƙira ko ɗaya ba tukuna.",
+    "errorTitle": "Wani abu ya goce",
+    "errorBody": "Ba mu iya loda wannan shafin yanzu ba. Duba haɗin intanet ko sake gwadawa.",
+    "noPermissionTitle": "An hana shiga",
+    "noPermissionBody": "Matsayinka na yanzu ba shi da izinin duba wannan shafin.",
+    "maintenanceTitle": "Gyara na yau da kullun",
+    "maintenanceBody": "Ana gyara BusRide cikin gaggawa. Bibiyar bas za ta dawo nan ba da jimawa ba.",
+    "notFoundTitle": "Ba a sami shafi ba",
+    "notFoundBody": "Shafin da kake nema ba ya nan ko an matsar da shi.",
+    "unexpectedErrorTitle": "Kuskuren tsari ya faru (500)",
+    "unexpectedErrorBody": "Wani abu ya gaza yayin buɗe shafin. Kuna iya sake gwadawa."
   },
   "status": {
     "on_time": "Akan lokaci",
     "delayed": "An samu jinkiri",
     "silent": "Babu sigina",
     "stale": "Tsohon wuri",
-    "completed": "An kammala"
+    "completed": "An kammala",
+    "active": "Yana aiki",
+    "trial": "Gwaji",
+    "suspended": "An dakatar",
+    "cancelled": "An soke",
+    "paid": "An biya",
+    "pending": "Ana jira",
+    "overdue": "Ya wuce lokaci",
+    "refunded": "An mayar da kuɗi"
+  },
+  "map": {
+    "liveBuses": "Bas {{count}} kai tsaye",
+    "clustered": "An haɗa su",
+    "nextStop": "Tasha ta gaba",
+    "eta": "Lokacin isowa",
+    "lastSeen": "Gani na ƙarshe",
+    "unavailableTitle": "Taswira ba ta samuwa a wannan burauzar",
+    "unavailableBody": "Sabuntawar GPS tana ci gaba ({{count}} bas suna aiki)."
+  },
+  "home": {
+    "nav": {
+      "howItWorks": "Yadda yake aiki",
+      "workspaces": "Wuraren aiki",
+      "pricing": "Farashi"
+    },
+    "hero": {
+      "badge": "Bibiyar bas din makaranta a Legas da Abuja",
+      "titlePrefix": "San inda bas din makaranta take,",
+      "titleHighlight": "kafin ta iso ƙofarku.",
+      "subtitle": "Direbobi suna aika wurin da suke kai tsaye daga wayoyinsu—ba tare da sanya na'ura a mota ba. Iyaye suna samun sanarwar isowa cikin natsuwa, makarantu kuma suna kula da hanyoyi da tsaro.",
+      "ctaSchool": "Shafin Makaranta",
+      "ctaParent": "Kallon Iyaye",
+      "ctaRole": "Zaɓi wani matsayi",
+      "bulletHardware": "Babu sanya na'ura",
+      "bulletBoarding": "Tabbatar da hawa da lambar karɓar yaro",
+      "bulletLowData": "Yana aiki a wayar Android ta 3G"
+    },
+    "dispatch": {
+      "nextStop": "Tasha ta gaba",
+      "arrivalEta": "Lokacin isowa",
+      "signal": "Sigina",
+      "driver": "Direba",
+      "openParentTrack": "Buɗe Bibiyar Iyaye →"
+    },
+    "how": {
+      "eyebrow": "Yadda yake aiki",
+      "heading": "Kwanciyar hankali ga iyaye. Cikakken iko ga makarantu.",
+      "step1Title": "1. Direba ya danna Fara Tafiya",
+      "step1Body": "Babu na'ura a cikin bas. Direba ko mai kula yana amfani da wayar Android don tura wuri da yin alamar ɗaliban da suka hau ko suka sauka.",
+      "step2Title": "2. Iyaye suna ganin lokaci da sanarwa",
+      "step2Body": "Iyaye suna ganin inda bas take cikin daƙiƙa biyu, suna samun sanarwa idan ta kusa, kuma suna ba da izinin ɗauka da lambar QR.",
+      "step3Title": "3. Ofishin makaranta ya huta da yawan kira",
+      "step3Body": "Shugabannin sufuri suna ganin kowace bas a allo guda, suna gano jinkiri da wuri, suna sake duba tafiye-tafiye, da fitar da rajistar halarta."
+    },
+    "portals": {
+      "eyebrow": "Ga Makarantu da Iyalai",
+      "heading": "Fuskoki biyu masu aiki tare kai tsaye",
+      "subtitle": "Buɗe shafin kula da sufuri na makaranta ko gwada na iyaye.",
+      "signInBtn": "Shiga asusunka",
+      "schoolBadge": "Ga Makarantu",
+      "schoolTitle": "Shafin Makaranta",
+      "schoolBody": "Sarrafa bas, hanyoyi, direbobi, jerin ɗalibai, tafiye-tafiye kai tsaye, halarta, da sanarwar iyaye.",
+      "schoolOpen": "Buɗe Shafin Makaranta",
+      "schoolViewer": "Kallo kawai",
+      "parentBadge": "Ga Iyaye",
+      "parentTitle": "Manhajar Iyaye",
+      "parentBody": "Bibiyar bas kai tsaye a waya, ƙidayar isowa, sanarwar hawa, rahoton rashin zuwa, da lambar karɓa.",
+      "parentOpen": "Buɗe Manhajar Iyaye"
+    },
+    "pricing": {
+      "eyebrow": "Farashi",
+      "heading": "Tsarin biyan kowace bas ko biyan iyaye",
+      "pilotPrefix": "Fara gwajin kwanaki 30 da lambar",
+      "popular": "Shahararre",
+      "perBusMonth": "/ bas / wata",
+      "billed": "Ana biya {{cycles}}",
+      "getStarted": "Fara yanzu",
+      "passThroughTitle": "Zaɓin Biyan Iyaye:",
+      "passThroughBody": "{{monthly}}/ɗalibi/wata ({{termly}} a zango) tare da kashi {{share}}% ga makaranta."
+    },
+    "footer": {
+      "schoolPortal": "Shafin Makaranta",
+      "parentApp": "Manhajar Iyaye",
+      "signIn": "Shiga",
+      "systemStatus": "Yanayin tsari"
+    }
+  },
+  "auth": {
+    "backHome": "Koma gida",
+    "signInTitle": "Shiga da lambar waya",
+    "signInSubtitle": "Shigar da lambar wayarka ta makaranta ko iyaye don karɓar lambar sirri.",
+    "phoneLabel": "Lambar waya",
+    "continueOtp": "Ci gaba da OTP",
+    "switchTitle": "Sauya Izinin Aiki",
+    "switchSubtitle": "Zaɓi asusu don buɗe BusRide da izinin wannan matsayi.",
+    "otpTitle": "Shigar da lambar tabbatarwa",
+    "otpSubtitle": "Shigar da lambar lambobi 6 da aka tura maka don shiga BusRide.",
+    "otpLabel": "Lambar wucin gadi",
+    "verifyContinue": "Tabbatar & ci gaba",
+    "backSignIn": "Koma shiga"
+  },
+  "schoolOverview": {
+    "surfaceLabel": "Lekki Heights · Shafin Makaranta",
+    "title": "Bayanan Sufurin Safe",
+    "subtitle": "Yanayin bas kai tsaye, hanyoyin da ke aiki, da ƙididdigar hawan ɗalibai na yau.",
+    "activeBuses": "Bas Masu Aiki",
+    "fleetAssigned": "Bas da Aka Ba da Hanya",
+    "registeredRiders": "Ɗalibai Masu Rajista",
+    "onTimeRate": "Adadin Zuwa Kan Lokaci",
+    "todaysTrips": "Tafiye-tafiyen Yau",
+    "updated5s": "Ana sabuntawa kowane daƙiƙa 5"
+  },
+  "parentHome": {
+    "morningPickup": "Ɗaukar Safe",
+    "nextStop": "Tasha ta gaba",
+    "arrivingIn": "Zai iso cikin",
+    "updated": "An sabunta",
+    "todaysUpdates": "Sabuntawar Yau",
+    "update1Label": "Tafiya ta fara:",
+    "update1Body": "Direba ya bar tashar a kan lokaci.",
+    "update2Label": "Lambar karɓa a shirye:",
+    "update2Body": "Yi amfani da lambar lambobi 4 yayin sauke yaro."
+  },
+  "platformOverview": {
+    "surfaceLabel": "BusRide · Shafin Gudanarwa",
+    "commandCenter": "Cibiyar Umarni",
+    "title": "Cibiyar Gudanarwar Platform",
+    "subtitle": "Bayanan dukkan makarantu, matsayin makarantu, da ayyukan tsaro na baya-bayan nan.",
+    "schools": "Makarantu",
+    "activeLiveTrips": "Tafiye-tafiye Kai Tsaye",
+    "auditEvents": "Ayyukan Bincike",
+    "ingestHealth": "Lafiyar Tsari",
+    "recentAudit": "Ayyukan Bincike na Kwanan Nan",
+    "immutableTrail": "Tarihin ayyuka marar gogewa"
+  },
+  "nav": {
+    "school": {
+      "overview": "Taƙaitawa",
+      "switchAccess": "Sauya izini",
+      "home": "Gidan BusRide",
+      "live": "Kallon kai tsaye",
+      "buses": "Bas-bas",
+      "staff": "Direbobi & masu kula",
+      "routes": "Hanyoyi",
+      "students": "Ɗalibai",
+      "trips": "Tarihin tafiya",
+      "attendance": "Halarta",
+      "alerts": "Faɗakarwa & SOS",
+      "announcements": "Sanarwa",
+      "reports": "Rahotanni",
+      "billing": "Biyan kuɗi",
+      "settings": "Saituna",
+      "users": "Masu amfani & matsayi"
+    },
+    "parent": {
+      "home": "Gida",
+      "track": "Kai tsaye",
+      "access": "Izini",
+      "history": "Tafiye-tafiye",
+      "alerts": "Faɗakarwa",
+      "portal": "Shafi",
+      "more": "Ƙari"
+    },
+    "platform": {
+      "overview": "Taƙaitawa",
+      "commandCenter": "Cibiyar Umarni",
+      "switchAccess": "Sauya izini",
+      "home": "Gidan BusRide",
+      "liveMap": "Taswira kai tsaye",
+      "incidents": "Abubuwan da suka faru",
+      "schools": "Makarantu",
+      "users": "Masu amfani",
+      "data": "Mai sarrafa bayanai",
+      "ops": "Ayyuka kai tsaye",
+      "notifications": "Sanarwa",
+      "billing": "Biyan kuɗi",
+      "config": "Saituna",
+      "cms": "Abubuwan Shafi",
+      "support": "Taimako",
+      "health": "Lafiyar tsari",
+      "security": "Tsaro & bincike"
+    }
+  },
+  "devPanel": {
+    "title": "Izini & Sarrafawa",
+    "accessLabel": "Izini",
+    "roleSwitcher": "Matsayin Shiga",
+    "stateForcer": "Yanayin Shafi",
+    "simulator": "Gudanarwar Bas Kai Tsaye",
+    "resetMocks": "Sake Saita Bayanai",
+    "restoreFleet": "Dawo da dukkan bas",
+    "themeLabel": "Jigo",
+    "triggerDelay": "Jinkirta bas",
+    "triggerSilent": "Kashe sigina",
+    "triggerStale": "Tsohon GPS (>2m)",
+    "triggerEarlyEnd": "Ƙare tafiya da wuri"
   }
 }

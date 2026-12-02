@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { appEnv } from "@busride/api-client";
-import "@busride/i18n";
+import { I18nextProvider, LOCALE_STORAGE_KEY, i18n } from "@busride/i18n";
 import {
   AuthProvider,
   DevPanel,
@@ -31,6 +31,15 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   );
 
   useEffect(() => {
+    try {
+      const savedLocale = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+      if (savedLocale && savedLocale !== i18n.language) {
+        void i18n.changeLanguage(savedLocale);
+      }
+    } catch {
+      // Ignore storage restrictions
+    }
+
     if (!appEnv.useMocks) {
       setMocksReady(true);
       return;
@@ -65,18 +74,20 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <AuthProvider>
-          {children}
-          <Toaster />
-          <DevPanel
-            onRoleNavigate={(role) => {
-              router.push(getHomeRouteForRole(role as RoleId));
-            }}
-          />
-        </AuthProvider>
-      </ThemeProvider>
-    </QueryClientProvider>
+    <I18nextProvider i18n={i18n}>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider>
+          <AuthProvider>
+            {children}
+            <Toaster />
+            <DevPanel
+              onRoleNavigate={(role) => {
+                router.push(getHomeRouteForRole(role as RoleId));
+              }}
+            />
+          </AuthProvider>
+        </ThemeProvider>
+      </QueryClientProvider>
+    </I18nextProvider>
   );
 }

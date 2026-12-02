@@ -1,22 +1,253 @@
 {
   "app": {
     "name": "BusRide",
-    "tagline": "Nlebaanya bọọsụ ụlọ akwụkwọ ozugbo"
+    "tagline": "Nlebaanya bọọsụ ụlọ akwụkwọ ozugbo maka ụlọ akwụkwọ na ndị nne na nna na Naịjirịa",
+    "loggedActionHint": "A na-edekọ omume a n'akwụkwọ nyocha."
   },
   "common": {
-    "loading": "Ọ na-ebudata…",
+    "loading": "Ọ na-ebudata data…",
     "retry": "Nwaa ọzọ",
-    "save": "Chekwaa",
+    "save": "Chekwaa mgbanwe",
     "cancel": "Kagbuo",
     "confirm": "Kwenye",
+    "delete": "Hichapụ",
+    "searchPlaceholder": "Chọọ ndekọ…",
+    "exportCsv": "Bupụ CSV",
+    "reveal": "Gosi",
+    "hide": "Zoo",
+    "maskedHint": "E zoro maka nzuzo. Igosi ya ga-edekọ akụkọ.",
+    "columns": "Ogidi",
+    "selected": "Ahọpụtara {{count}}",
+    "rowsPerPage": "Ahịrị",
+    "pageOf": "Ibe {{page}} n'ime {{totalPages}}",
+    "reasonLabel": "Ihe kpatara ya (dị mkpa)",
+    "reasonPlaceholder": "Kọwaa ihe mere i ji eme omume a…",
+    "typeToConfirm": "Pịnye {{phrase}} iji kwenye",
+    "unsavedWarning": "I nwere mgbanwe ndị e chekwabeghị. Ị ji n'aka na ị chọrọ ịpụ?",
+    "backHome": "Laghachi na BusRide",
+    "signOut": "Pụọ",
     "signIn": "Banye",
-    "signOut": "Pụọ"
+    "switchAccess": "Gbanwee ohere",
+    "openDashboard": "Mepee Dashboard",
+    "language": "Asụsụ",
+    "justNow": "Ugbu a"
+  },
+  "states": {
+    "loadingTitle": "Na-eweta ndekọ ozugbo",
+    "loadingBody": "Biko chere ntakịrị ka anyị na-ebudata ihu a.",
+    "emptyTitle": "Ọ dịghị ihe dị ebe a",
+    "emptyBody": "Ọ dịghị ndekọ dabara na nchọta gị, ma ọ bụ ekepụtabeghị nke ọ bụla.",
+    "errorTitle": "Ihe adịghị mma",
+    "errorBody": "Anyị enweghị ike ibudata ihu a ugbu a. Lelee njikọ gị ma ọ bụ nwaa ọzọ.",
+    "noPermissionTitle": "Egbochiri ohere",
+    "noPermissionBody": "Ọrụ gị ugbu a enweghị ikike ilele ihu a.",
+    "maintenanceTitle": "Nrụzi na-aga n'ihu",
+    "maintenanceBody": "BusRide na-eme nkwalite ngwa ngwa. Nlebaanya bọọsụ ga-alọghachi n'oge na-adịghị anya.",
+    "notFoundTitle": "Ahụghị ibe",
+    "notFoundBody": "Ibe ị na-achọ adịghị ma ọ bụ ebugharịala ya.",
+    "unexpectedErrorTitle": "Njehie ngwa a na-atụghị anya ya (500)",
+    "unexpectedErrorBody": "Ihe dara mgbe a na-egosi ihu a. Ị nwere ike ịnwale ọzọ."
   },
   "status": {
     "on_time": "N'oge",
     "delayed": "Ọ gbara oge",
     "silent": "Enweghị akara",
     "stale": "Ebe ochie",
-    "completed": "Emechara njem"
+    "completed": "Emechara njem",
+    "active": "Na-arụ ọrụ",
+    "trial": "Nnwale",
+    "suspended": "Kwụsịrị",
+    "cancelled": "Kagburu",
+    "paid": "Akwụọla",
+    "pending": "Na-echere",
+    "overdue": "Oge agafeela",
+    "refunded": "Enyere ego azụ"
+  },
+  "map": {
+    "liveBuses": "Bọọsụ {{count}} ozugbo",
+    "clustered": "Achịkọtara",
+    "nextStop": "Nkwụsị na-esote",
+    "eta": "Oge mbata",
+    "lastSeen": "Ahụrụ ikpeazụ",
+    "unavailableTitle": "Maapụ adịghị na ihe nchọgharị a",
+    "unavailableBody": "Nlebaanya GPS ka na-aga n'ihu (bọọsụ {{count}} na-arụ ọrụ)."
+  },
+  "home": {
+    "nav": {
+      "howItWorks": "Otu o si arụ ọrụ",
+      "workspaces": "Ebe ọrụ",
+      "pricing": "Ọnụ ahịa"
+    },
+    "hero": {
+      "badge": "Nlebaanya bọọsụ ụlọ akwụkwọ na Legọs na Abuja",
+      "titlePrefix": "Mara ebe bọọsụ ụlọ akwụkwọ nọ,",
+      "titleHighlight": "tupu ya erute n'ọnụ ụzọ gị.",
+      "subtitle": "Ndị ọkwọ ụgbọala na-ezipụ ebe ha nọ ozugbo site na ekwentị ha—enweghị ngwaọrụ a na-etinye n'ụgbọala. Ndị nne na nna na-enweta ọkwa mbata ziri ezi, ebe ụlọ akwụkwọ na-ejikwa ụzọ na nchekwa.",
+      "ctaSchool": "Ọnụ ụzọ Ụlọ Akwụkwọ",
+      "ctaParent": "Nlele Ndị Nne na Nna",
+      "ctaRole": "Họrọ ọrụ ọzọ",
+      "bulletHardware": "Enweghị ntinye ngwaọrụ",
+      "bulletBoarding": "Nkwenye ịbanye na kaadị nnata",
+      "bulletLowData": "Ọ na-arụ ọrụ na ekwentị Android 3G"
+    },
+    "dispatch": {
+      "nextStop": "Nkwụsị na-esote",
+      "arrivalEta": "Oge mbata",
+      "signal": "Akara",
+      "driver": "Ọkwọ ụgbọala",
+      "openParentTrack": "Mepee Nlebaanya Nne na Nna →"
+    },
+    "how": {
+      "eyebrow": "Otu o si arụ ọrụ",
+      "heading": "Udo nke uche maka ndị nne na nna. Nchịkwa zuru oke maka ụlọ akwụkwọ.",
+      "step1Title": "1. Ọkwọ ụgbọala pịa Malite Njem",
+      "step1Body": "Enweghị ngwaọrụ n'ime bọọsụ. Ọkwọ ụgbọala ma ọ bụ onye nlekọta na-eji ekwentị Android ha ezipụ ebe ha nọ ma kaa akara ụmụ akwụkwọ.",
+      "step2Title": "2. Ndị nne na nna na-ahụ oge na ọkwa",
+      "step2Body": "Ndị nne na nna na-ahụ ebe bọọsụ nọ n'ime sekọnd abụọ, na-enweta ọkwa mgbe ọ bịarutere nso, ma nye koodu QR maka nnata.",
+      "step3Title": "3. Ọfịs ụlọ akwụkwọ agaghị enwe ọtụtụ oku",
+      "step3Body": "Onye isi njem na-ele bọọsụ niile na ihu otu, hụ igbu oge ngwa ngwa, legharịa njem ochie, ma wepụta ndekọ ọbịbịa."
+    },
+    "portals": {
+      "eyebrow": "Maka Ụlọ Akwụkwọ & Ezinụlọ",
+      "heading": "Ahụmịhe abụọ dị iche, jikọtara ozugbo",
+      "subtitle": "Mepee dashboard njem ụlọ akwụkwọ ma ọ bụ lelee ahụmịhe ndị nne na nna.",
+      "signInBtn": "Banye na akaụntụ gị",
+      "schoolBadge": "Maka Ụlọ Akwụkwọ",
+      "schoolTitle": "Dashboard Ụlọ Akwụkwọ",
+      "schoolBody": "Jikwaa bọọsụ, ụzọ, ndị ọkwọ ụgbọala, ndepụta ụmụ akwụkwọ, njem ozugbo, ọbịbịa, na ọkwa ndị nne na nna.",
+      "schoolOpen": "Mepee Ọnụ ụzọ Ụlọ Akwụkwọ",
+      "schoolViewer": "Nlele naanị",
+      "parentBadge": "Maka Ndị Nne na Nna",
+      "parentTitle": "Ngwa Ndị Nne na Nna",
+      "parentBody": "Nlebaanya bọọsụ na ekwentị, ngụkọ mbata, ọkwa ịbanye, mkpesa enweghị ọbịbịa, na kaadị nnata.",
+      "parentOpen": "Mepee Ngwa Ndị Nne na Nna"
+    },
+    "pricing": {
+      "eyebrow": "Ọnụ ahịa",
+      "heading": "Atụmatụ dị mfe maka bọọsụ, ma ọ bụ nke ndị nne na nna",
+      "pilotPrefix": "Malite nnwale ụbọchị 30 site na iji koodu",
+      "popular": "A ma ama",
+      "perBusMonth": "/ bọọsụ / ọnwa",
+      "billed": "A na-akwụ {{cycles}}",
+      "getStarted": "Malite ugbu a",
+      "passThroughTitle": "Nhọrọ Ndị Nne na Nna:",
+      "passThroughBody": "{{monthly}}/nwa akwụkwọ/ọnwa ({{termly}} maka otu oge) na {{share}}% maka ụlọ akwụkwọ."
+    },
+    "footer": {
+      "schoolPortal": "Ọnụ ụzọ Ụlọ Akwụkwọ",
+      "parentApp": "Ngwa Ndị Nne na Nna",
+      "signIn": "Banye",
+      "systemStatus": "Ọnọdụ usoro"
+    }
+  },
+  "auth": {
+    "backHome": "Laghachi n'ụlọ",
+    "signInTitle": "Banye na nọmba ekwentị",
+    "signInSubtitle": "Tinye nọmba ekwentị ụlọ akwụkwọ ma ọ bụ nke nne na nna gị iji nata koodu nọmba 6.",
+    "phoneLabel": "Nọmba ekwentị",
+    "continueOtp": "Gaa n'ihu na OTP",
+    "switchTitle": "Gbanwee Ohere Ọrụ",
+    "switchSubtitle": "Họrọ akaụntụ iji mepee BusRide na ikike ọrụ ahụ.",
+    "otpTitle": "Tinye koodu nkwenye",
+    "otpSubtitle": "Tinye koodu nọmba 6 e zigara na ekwentị gị iji banye BusRide.",
+    "otpLabel": "Koodu otu oge",
+    "verifyContinue": "Kwenye & gaa n'ihu",
+    "backSignIn": "Laghachi na nbanye"
+  },
+  "schoolOverview": {
+    "surfaceLabel": "Lekki Heights · Ọnụ ụzọ Ụlọ Akwụkwọ",
+    "title": "Nchịkọta Njem Ụtụtụ",
+    "subtitle": "Ọnọdụ bọọsụ ozugbo, ụzọ na-arụ ọrụ, na ọnụ ọgụgụ ụmụ akwụkwọ taa.",
+    "activeBuses": "Bọọsụ Na-arụ Ọrụ",
+    "fleetAssigned": "Bọọsụ Ekenyere",
+    "registeredRiders": "Ụmụ Akwụkwọ E Debanyere",
+    "onTimeRate": "Ọnụọgụgụ N'oge",
+    "todaysTrips": "Njem Taa",
+    "updated5s": "Na-emelite kwa sekọnd 5"
+  },
+  "parentHome": {
+    "morningPickup": "Nbuli Ụtụtụ",
+    "nextStop": "Nkwụsị na-esote",
+    "arrivingIn": "Ọ na-abịa n'ime",
+    "updated": "Emelitere",
+    "todaysUpdates": "Mmelite Taa",
+    "update1Label": "Njem amalitela:",
+    "update1Body": "Ọkwọ ụgbọala hapụrụ ọdụ n'oge.",
+    "update2Label": "Kaadị nnata dị njikere:",
+    "update2Body": "Jiri koodu nọmba 4 gị mgbe a na-ahapụ nwa."
+  },
+  "platformOverview": {
+    "surfaceLabel": "BusRide · Nchịkwa Platform",
+    "commandCenter": "Ebe Nchịkwa",
+    "title": "Ebe Nchịkwa Platform",
+    "subtitle": "Nlebaanya bọọsụ ụlọ akwụkwọ niile, ọnọdụ ụlọ akwụkwọ, na omume nchekwa nso nso a.",
+    "schools": "Ụlọ Akwụkwọ",
+    "activeLiveTrips": "Njem Ozugbo",
+    "auditEvents": "Ihe Omume Nyocha",
+    "ingestHealth": "Ahụike Usoro",
+    "recentAudit": "Omume Nyocha Nso Nso A",
+    "immutableTrail": "Ndekọ omume na-adịgide adịgide"
+  },
+  "nav": {
+    "school": {
+      "overview": "Nchịkọta",
+      "switchAccess": "Gbanwee ohere",
+      "home": "Ụlọ BusRide",
+      "live": "Nlele ozugbo",
+      "buses": "Bọọsụ",
+      "staff": "Ndị ọkwọ & ndị nlekọta",
+      "routes": "Ụzọ",
+      "students": "Ụmụ akwụkwọ",
+      "trips": "Akụkọ njem",
+      "attendance": "Ọbịbịa",
+      "alerts": "Ọkwa & SOS",
+      "announcements": "Mkpọsa",
+      "reports": "Akụkọ",
+      "billing": "Ịkwụ ụgwọ",
+      "settings": "Ntọala",
+      "users": "Ndị ọrụ & ọrụ"
+    },
+    "parent": {
+      "home": "Ụlọ",
+      "track": "Ozugbo",
+      "access": "Ohere",
+      "history": "Njem",
+      "alerts": "Ọkwa",
+      "portal": "Ọnụ ụzọ",
+      "more": "Ọzọ"
+    },
+    "platform": {
+      "overview": "Nchịkọta",
+      "commandCenter": "Ebe Nchịkwa",
+      "switchAccess": "Gbanwee ohere",
+      "home": "Ụlọ BusRide",
+      "liveMap": "Maapụ ozugbo",
+      "incidents": "Ihe mberede",
+      "schools": "Ụlọ akwụkwọ",
+      "users": "Ndị ọrụ",
+      "data": "Njikwa data",
+      "ops": "Ọrụ ozugbo",
+      "notifications": "Ọkwa",
+      "billing": "Ịkwụ ụgwọ",
+      "config": "Ntọala",
+      "cms": "Ọdịnaya Ibe",
+      "support": "Nkwado",
+      "health": "Ahụike usoro",
+      "security": "Nchekwa & nyocha"
+    }
+  },
+  "devPanel": {
+    "title": "Ohere & Njikwa",
+    "accessLabel": "Ohere",
+    "roleSwitcher": "Ohere / Ọrụ Ebe Ọrụ",
+    "stateForcer": "Ọnọdụ Ihu",
+    "simulator": "Nri Bọọsụ Ozugbo",
+    "resetMocks": "Tọgharịa Data",
+    "restoreFleet": "Weghachite bọọsụ niile",
+    "themeLabel": "Agba",
+    "triggerDelay": "Gbuo bọọsụ oge",
+    "triggerSilent": "Gbanyụọ akara",
+    "triggerStale": "GPS Ochie (>2m)",
+    "triggerEarlyEnd": "Kwụsị njem n'oge"
   }
 }

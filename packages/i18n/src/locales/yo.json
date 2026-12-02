@@ -1,22 +1,253 @@
 {
   "app": {
     "name": "BusRide",
-    "tagline": "Ìtọ́pinpin ọkọ̀ ilé-ìwé lọ́wọ́lọ́wọ́"
+    "tagline": "Ìtọ́pinpin ọkọ̀ ilé-ìwé lọ́wọ́lọ́wọ́ fún àwọn ilé-ìwé àti òbí ní Nàìjíríà",
+    "loggedActionHint": "A ó ṣe àkọsílẹ̀ ìgbésẹ̀ yìí sínú ìwé àyẹ̀wò."
   },
   "common": {
-    "loading": "Ó ń gbé e wá…",
+    "loading": "Ó ń gbé àwọn dátà wá…",
     "retry": "Gbìyànjú lẹ́ẹ̀kan sí i",
     "save": "Fipamọ́",
     "cancel": "Fagilé",
     "confirm": "Jẹ́rìí sí i",
+    "delete": "Pa rẹ́",
+    "searchPlaceholder": "Ṣàwárí àkọsílẹ̀…",
+    "exportCsv": "Ṣe àgbéjáde CSV",
+    "reveal": "Fihàn",
+    "hide": "Fipamọ́",
+    "maskedHint": "A fi pamọ́ fún àṣírí. Fífihàn yóò ṣe àkọsílẹ̀.",
+    "columns": "Àwọn òpó",
+    "selected": "A yàn {{count}}",
+    "rowsPerPage": "Àwọn ìlà",
+    "pageOf": "Ojú-ewé {{page}} nínú {{totalPages}}",
+    "reasonLabel": "Ìdí (ó pọndandan)",
+    "reasonPlaceholder": "Ṣàlàyé ìdí tí o fi ń ṣe ìgbésẹ̀ yìí…",
+    "typeToConfirm": "Kọ {{phrase}} láti jẹ́rìí sí i",
+    "unsavedWarning": "O ní àwọn àtúnṣe tí o kò tíì fipamọ́. Ṣé o dá ọ lójú pé o fẹ́ jáde?",
+    "backHome": "Padà sí BusRide",
+    "signOut": "Jáde",
     "signIn": "Wọlé",
-    "signOut": "Jáde"
+    "switchAccess": "Yí ìwọlé padà",
+    "openDashboard": "Ṣí Pátákó",
+    "language": "Èdè",
+    "justNow": "Nísinsìnyí"
+  },
+  "states": {
+    "loadingTitle": "Ó ń gbé àkọsílẹ̀ wá",
+    "loadingBody": "Jọ̀wọ́ dúró díẹ̀ nígbà tí a ń gbé ojú-ewé yìí wá.",
+    "emptyTitle": "Kò sí nǹkan kan níbí síbẹ̀",
+    "emptyBody": "Kò sí àkọsílẹ̀ tó bá àṣàyàn rẹ mu, tàbí a kò tíì ṣẹ̀dá rẹ̀.",
+    "errorTitle": "Àṣìṣe kan ṣẹlẹ̀",
+    "errorBody": "A kò le gbé ojú-ewé yìí wá báyìí. Ṣàyẹ̀wò ìkànnì rẹ kí o sì gbìyànjú lẹ́ẹ̀kan sí i.",
+    "noPermissionTitle": "Ìwọlé ti di dídínà",
+    "noPermissionBody": "Ipa rẹ lọ́wọ́lọ́wọ́ kò ní àṣẹ láti wo ojú-ewé yìí.",
+    "maintenanceTitle": "Àtúnṣe ètò ń lọ lọ́wọ́",
+    "maintenanceBody": "BusRide ń ṣe àtúnṣe kúkurú. Ìtọ́pinpin ọkọ̀ yóò padà láìpẹ́.",
+    "notFoundTitle": "A kò rí ojú-ewé",
+    "notFoundBody": "Ojú-ewé tí o ń wá kò sí tàbí a ti yí i padà.",
+    "unexpectedErrorTitle": "Àṣìṣe ètò àìròtẹ́lẹ̀ (500)",
+    "unexpectedErrorBody": "Nǹkan kan kùnà nígbà tí a ń ṣàfihàn ojú-ewé yìí. O lè gbìyànjú lẹ́ẹ̀kan sí i."
   },
   "status": {
     "on_time": "Lákòókò",
     "delayed": "Ó pẹ́ díẹ̀",
     "silent": "Kò sí ìkànnì",
     "stale": "Ààyè àtijọ́",
-    "completed": "Ìrìn ti parí"
+    "completed": "Ìrìn ti parí",
+    "active": "Ń ṣiṣẹ́",
+    "trial": "Ìdánwò",
+    "suspended": "Dá dúró",
+    "cancelled": "Fagilé",
+    "paid": "Ti san",
+    "pending": "Ń dúró",
+    "overdue": "Ti kọjá àkókò",
+    "refunded": "Ti dá owó padà"
+  },
+  "map": {
+    "liveBuses": "Ọkọ̀ {{count}} lọ́wọ́lọ́wọ́",
+    "clustered": "A kó wọn jọ",
+    "nextStop": "Ibùdó tó kàn",
+    "eta": "Àkókò ìdé",
+    "lastSeen": "Ìrírí tó kẹ́yìn",
+    "unavailableTitle": "Máàpù kò ṣiṣẹ́ lórí aṣàwákiri yìí",
+    "unavailableBody": "Ìfitónilétí GPS ń tẹ̀síwájú ({{count}} ọkọ̀ ń ṣiṣẹ́)."
+  },
+  "home": {
+    "nav": {
+      "howItWorks": "Bí ó ṣe ń ṣiṣẹ́",
+      "workspaces": "Àwọn ibi iṣẹ́",
+      "pricing": "Ìdíyelé"
+    },
+    "hero": {
+      "badge": "Ìtọ́pinpin ọkọ̀ ilé-ìwé ní Èkó àti Abuja",
+      "titlePrefix": "Mọ ibi tí ọkọ̀ ilé-ìwé wà,",
+      "titleHighlight": "kí ó tó dé ẹnu-ọ̀nà rẹ.",
+      "subtitle": "Àwọn awakọ̀ ń fi ipò wọn ránṣẹ́ láti inú fóònù wọn—kò nílò ohun èlò kankan nínú ọkọ̀. Àwọn òbí ń rí ìfitónilétí ìdé tó péye, àwọn ilé-ìwé sì ń ṣàkóso ipa-ọ̀nà àti ààbò.",
+      "ctaSchool": "Ojú-ewé Ilé-ìwé",
+      "ctaParent": "Ìwòye Àwọn Òbí",
+      "ctaRole": "Yan ipa mìíràn",
+      "bulletHardware": "Kò sí fífi ohun èlò sínú ọkọ̀",
+      "bulletBoarding": "Ìfọwọ́sowọ́pọ̀ ìwọkọ̀ àti ìwé ìgbà",
+      "bulletLowData": "Ó ń ṣiṣẹ́ lórí fóònù Android 3G"
+    },
+    "dispatch": {
+      "nextStop": "Ibùdó tó kàn",
+      "arrivalEta": "Àkókò ìdé",
+      "signal": "Ìkànnì",
+      "driver": "Awakọ̀",
+      "openParentTrack": "Ṣí Ìtọ́pinpin Òbí →"
+    },
+    "how": {
+      "eyebrow": "Bí ó ṣe ń ṣiṣẹ́",
+      "heading": "Ìfọ̀kànbalẹ̀ fún àwọn òbí. Ìṣàkóso pípé fún àwọn ilé-ìwé.",
+      "step1Title": "1. Awakọ̀ yóò tẹ Bẹ̀rẹ̀ Ìrìn",
+      "step1Body": "Kò sí ẹ̀rọ ìtọ́pinpin nínú ọkọ̀. Awakọ̀ tàbí olùtọ́jú ń lo fóònù Android rẹ̀ láti fi ipò ránṣẹ́ kí ó sì ṣe àmì àwọn akẹ́kọ̀ọ́.",
+      "step2Title": "2. Àwọn òbí ń rí àkókò àti ìfitónilétí",
+      "step2Body": "Àwọn òbí ń rí ibi tí ọkọ̀ wà láàárín ìṣẹ́jú-àáyá méjì, wọ́n ń gba ìfitónilétí nígbà tí ó bá sún mọ́ ibùdó wọn, wọ́n sì ń fúnni ní kóòdù QR.",
+      "step3Title": "3. Ọ́fíìsì ilé-ìwé kò ní gba ìpè púpọ̀ mọ́",
+      "step3Body": "Olórí ìrìnnà ń wo gbogbo ọkọ̀ lórí ojú-ewé kan, rí ìdádúró ní kíákíá, tún wo àwọn ìrìn àtẹ̀yìnwá, kí ó sì gba àkọsílẹ̀ wíwá."
+    },
+    "portals": {
+      "eyebrow": "Fún Àwọn Ilé-ìwé & Ìdílé",
+      "heading": "Ìrírí méjì tó bá ara wọn mu lọ́wọ́lọ́wọ́",
+      "subtitle": "Ṣí pátákó ìṣàkóso ilé-ìwé tàbí wo ojú-ewé àwọn òbí.",
+      "signInBtn": "Wọlé sí àkọọ́lẹ̀ rẹ",
+      "schoolBadge": "Fún Ilé-ìwé",
+      "schoolTitle": "Pátákó Ilé-ìwé",
+      "schoolBody": "Ṣàkóso àwọn ọkọ̀, ipa-ọ̀nà, awakọ̀, àkójọ akẹ́kọ̀ọ́, ìrìn lọ́wọ́lọ́wọ́, wíwá, àti ìkéde òbí.",
+      "schoolOpen": "Ṣí Pátákó Ilé-ìwé",
+      "schoolViewer": "Nìkan wo",
+      "parentBadge": "Fún Òbí",
+      "parentTitle": "Ohun èlò Òbí",
+      "parentBody": "Ìtọ́pinpin ọkọ̀ lórí fóònù, kíkà àkókò ìdé, ìfitónilétí ìwọkọ̀, ìròyìn àìwá, àti ìwé ìgbà.",
+      "parentOpen": "Ṣí Ohun èlò Òbí"
+    },
+    "pricing": {
+      "eyebrow": "Ìdíyelé",
+      "heading": "Ètò ọkọ̀ kọ̀ọ̀kan tó rọrùn, tàbí sísanwó òbí",
+      "pilotPrefix": "Bẹ̀rẹ̀ ìdánwò ọjọ́ 30 pẹ̀lú kóòdù",
+      "popular": "Gbajúmọ̀",
+      "perBusMonth": "/ ọkọ̀ / oṣù",
+      "billed": "A ń san {{cycles}}",
+      "getStarted": "Bẹ̀rẹ̀ báyìí",
+      "passThroughTitle": "Àṣàyàn Sísanwó Òbí:",
+      "passThroughBody": "{{monthly}}/akẹ́kọ̀ọ́/oṣù ({{termly}} fún ìdámẹ́ta) pẹ̀lú {{share}}% fún ilé-ìwé."
+    },
+    "footer": {
+      "schoolPortal": "Pátákó Ilé-ìwé",
+      "parentApp": "Ohun èlò Òbí",
+      "signIn": "Wọlé",
+      "systemStatus": "Ipò ètò"
+    }
+  },
+  "auth": {
+    "backHome": "Padà sí ilé",
+    "signInTitle": "Wọlé pẹ̀lú nọ́mbà fóònù",
+    "signInSubtitle": "Tẹ nọ́mbà fóònù ilé-ìwé tàbí òbí rẹ láti gba kóòdù oní-nọ́mbà 6.",
+    "phoneLabel": "Nọ́mbà fóònù",
+    "continueOtp": "Tẹ̀síwájú pẹ̀lú OTP",
+    "switchTitle": "Yí Ìwọlé Ibi Iṣẹ́ Padà",
+    "switchSubtitle": "Yan àkọọ́lẹ̀ láti ṣí BusRide pẹ̀lú àṣẹ ipa yẹn.",
+    "otpTitle": "Tẹ kóòdù ìdánilójú",
+    "otpSubtitle": "Tẹ kóòdù oní-nọ́mbà 6 tí a fi ránṣẹ́ sí fóònù rẹ láti wọ BusRide.",
+    "otpLabel": "Kóòdù ìgbà kan",
+    "verifyContinue": "Jẹ́rìí & tẹ̀síwájú",
+    "backSignIn": "Padà sí ìwọlé"
+  },
+  "schoolOverview": {
+    "surfaceLabel": "Lekki Heights · Pátákó Ilé-ìwé",
+    "title": "Àkópọ̀ Ìrìnnà Àárọ̀",
+    "subtitle": "Ipò ọkọ̀ lọ́wọ́lọ́wọ́, àwọn ipa-ọ̀nà tó ń ṣiṣẹ́, àti iye akẹ́kọ̀ọ́ lónìí.",
+    "activeBuses": "Ọkọ̀ Tó Ń Ṣiṣẹ́",
+    "fleetAssigned": "Ọkọ̀ Tí A Yàn",
+    "registeredRiders": "Akẹ́kọ̀ọ́ Tí A Forúkọsílẹ̀",
+    "onTimeRate": "Ìpín Lákòókò",
+    "todaysTrips": "Àwọn Ìrìn Lónìí",
+    "updated5s": "Ó ń sọdọ̀tun ní gbogbo ìṣẹ́jú-àáyá 5"
+  },
+  "parentHome": {
+    "morningPickup": "Ìgbé Àárọ̀",
+    "nextStop": "Ibùdó tó kàn",
+    "arrivingIn": "Yóò dé ní",
+    "updated": "Tuntun",
+    "todaysUpdates": "Àwọn Ìròyìn Lónìí",
+    "update1Label": "Ǹrìn ti bẹ̀rẹ̀:",
+    "update1Body": "Awakọ̀ ti kúrò ní ibùdó lákòókò.",
+    "update2Label": "Ìwé ìgbà ti ṣetán:",
+    "update2Body": "Lo kóòdù oní-nọ́mbà 4 rẹ nígbà tí wọ́n bá sọ ọmọ kalẹ̀."
+  },
+  "platformOverview": {
+    "surfaceLabel": "BusRide · Pátákó Ìṣàkóso",
+    "commandCenter": "Ibùdó Àṣẹ",
+    "title": "Ibùdó Àṣẹ Platform",
+    "subtitle": "Ìfitónilétí ọkọ̀ gbogbo ilé-ìwé, ipò àwọn ilé-ìwé, àti ìṣe ààbò lẹ́nu àìpẹ́.",
+    "schools": "Àwọn Ilé-ìwé",
+    "activeLiveTrips": "Ìrìn Lọ́wọ́lọ́wọ́",
+    "auditEvents": "Ìṣẹ̀lẹ̀ Àyẹ̀wò",
+    "ingestHealth": "Ìlera Ètò",
+    "recentAudit": "Àwọn Ìṣẹ̀lẹ̀ Àyẹ̀wò Lẹ́nu Àìpẹ́",
+    "immutableTrail": "Àkọsílẹ̀ tí kò ṣe é parẹ́"
+  },
+  "nav": {
+    "school": {
+      "overview": "Àkópọ̀",
+      "switchAccess": "Yí ìwọlé padà",
+      "home": "Ilé BusRide",
+      "live": "Ìwòye lọ́wọ́lọ́wọ́",
+      "buses": "Àwọn ọkọ̀",
+      "staff": "Awakọ̀ & olùtọ́jú",
+      "routes": "Ipa-ọ̀nà",
+      "students": "Àwọn akẹ́kọ̀ọ́",
+      "trips": "Ìtàn ìrìn",
+      "attendance": "Wíwá",
+      "alerts": "Ìkìlọ̀ & SOS",
+      "announcements": "Ìkéde",
+      "reports": "Ìròyìn",
+      "billing": "Ìsanwó",
+      "settings": "Àwọn ètò",
+      "users": "Àwọn olùmúlò"
+    },
+    "parent": {
+      "home": "Ilé",
+      "track": "Lọ́wọ́lọ́wọ́",
+      "access": "Ìwọlé",
+      "history": "Ìrìn",
+      "alerts": "Ìkìlọ̀",
+      "portal": "Ojú-ewé",
+      "more": "Síwájú"
+    },
+    "platform": {
+      "overview": "Àkópọ̀",
+      "commandCenter": "Ibùdó Àṣẹ",
+      "switchAccess": "Yí ìwọlé padà",
+      "home": "Ilé BusRide",
+      "liveMap": "Maàpù lọ́wọ́lọ́wọ́",
+      "incidents": "Àwọn ìṣẹ̀lẹ̀",
+      "schools": "Àwọn ilé-ìwé",
+      "users": "Àwọn olùmúlò",
+      "data": "Olùṣàkóso dátà",
+      "ops": "Iṣẹ́ lọ́wọ́lọ́wọ́",
+      "notifications": "Àwọn ìfitónilétí",
+      "billing": "Ìsanwó",
+      "config": "Àwọn ètò",
+      "cms": "Àkóónú Ojú-ewé",
+      "support": "Ìrànlọ́wọ́",
+      "health": "Ìlera ètò",
+      "security": "Ààbò & àyẹ̀wò"
+    }
+  },
+  "devPanel": {
+    "title": "Ìwọlé & Ìṣàkóso",
+    "accessLabel": "Ìwọlé",
+    "roleSwitcher": "Ìwọlé / Ipa Iṣẹ́",
+    "stateForcer": "Ipò Ojú-ewé",
+    "simulator": "Ìṣàn Ọkọ̀ Lọ́wọ́lọ́wọ́",
+    "resetMocks": "Tún Dátà Ṣe",
+    "restoreFleet": "Da gbogbo ọkọ̀ padà",
+    "themeLabel": "Àwọ̀",
+    "triggerDelay": "Dá ọkọ̀ dúró",
+    "triggerSilent": "Pa ìkànnì",
+    "triggerStale": "GPS Àtijọ́ (>2m)",
+    "triggerEarlyEnd": "Parí ìrìn ní kùtù"
   }
 }

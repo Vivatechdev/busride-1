@@ -34,7 +34,7 @@ export function DevPanel({
   onRoleNavigate?: (role: string) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const { t } = useTranslation();
+  const { t, i18n: activeI18n } = useTranslation();
   const { user, demoUsers, switchUser, forcedState, setForcedState } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const triggerSim = useSimulatorTrigger();
@@ -60,7 +60,9 @@ export function DevPanel({
           className="flex items-center gap-2 rounded-full border border-border bg-surface/95 px-3.5 py-2 text-xs font-semibold text-foreground shadow-elevated backdrop-blur transition hover:border-primary/50"
         >
           <span className="h-2 w-2 rounded-full bg-primary" />
-          <span>Access: {user?.role.replace("_", " ") ?? "guest"}</span>
+          <span>
+            {t("devPanel.accessLabel")}: {user?.role.replace("_", " ") ?? "guest"}
+          </span>
           <ChevronUp className="h-3.5 w-3.5 text-muted-foreground" />
         </button>
       ) : (
@@ -170,18 +172,18 @@ export function DevPanel({
                 className="w-full"
                 onClick={() => void handleSimAction("recover", "All buses on normal schedule")}
               >
-                Restore normal fleet
+                {t("devPanel.restoreFleet")}
               </Button>
             </div>
 
             {/* Theme, Locale, Reset */}
             <div className="flex items-center gap-2 border-t border-border pt-3">
               <Button size="sm" variant="outline" className="flex-1" onClick={toggleTheme}>
-                Theme: {theme}
+                {t("devPanel.themeLabel")}: {theme}
               </Button>
               <select
                 aria-label="Switch language"
-                value={i18n.language}
+                value={activeI18n.language}
                 onChange={(e) => void i18n.changeLanguage(e.target.value)}
                 className="h-8 rounded-lg border border-border bg-surface px-2 text-xs font-medium text-foreground"
               >

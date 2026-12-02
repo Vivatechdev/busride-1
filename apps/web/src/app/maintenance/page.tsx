@@ -1,8 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import { Wrench } from "lucide-react";
+import { useTranslation } from "@busride/i18n";
 import { BusRideLogo, Button, Card } from "@busride/ui";
 
 export default function MaintenancePage() {
+  const { t } = useTranslation();
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md space-y-5 p-8 text-center">
@@ -13,13 +17,11 @@ export default function MaintenancePage() {
           <Wrench className="h-6 w-6" />
         </div>
         <div className="space-y-2">
-          <h1 className="text-xl font-bold text-foreground">Scheduled Maintenance</h1>
-          <p className="text-sm text-muted-foreground">
-            BusRide is undergoing a quick scheduled upgrade. Live bus tracking will resume shortly.
-          </p>
+          <h1 className="text-xl font-bold text-foreground">{t("states.maintenanceTitle")}</h1>
+          <p className="text-sm text-muted-foreground">{t("states.maintenanceBody")}</p>
         </div>
         <Button variant="outline" asChild>
-          <Link href="/">Back to Hub</Link>
+          <Link href="/">{t("common.backHome")}</Link>
         </Button>
       </Card>
     </div>

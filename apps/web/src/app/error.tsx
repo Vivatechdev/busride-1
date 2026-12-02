@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "@busride/i18n";
 import { ErrorState } from "@busride/ui";
 
 export default function GlobalErrorPage({
@@ -8,12 +9,13 @@ export default function GlobalErrorPage({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <div className="w-full max-w-md">
         <ErrorState
-          title="Unexpected application error (500)"
-          description="Something failed while rendering this screen. You can retry safely."
+          title={t("states.unexpectedErrorTitle")}
+          description={t("states.unexpectedErrorBody")}
           onRetry={reset}
         />
       </div>

@@ -1,5 +1,5 @@
 import i18n from "i18next";
-import { initReactI18next } from "react-i18next";
+import { I18nextProvider, initReactI18next, useTranslation } from "react-i18next";
 import en from "./locales/en.json";
 import pcm from "./locales/pcm.json";
 import ha from "./locales/ha.json";
@@ -17,6 +17,8 @@ export const SUPPORTED_LOCALES = [
 
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number]["code"];
 
+export const LOCALE_STORAGE_KEY = "busride_locale";
+
 const resources = {
   en: { translation: en },
   pcm: { translation: pcm },
@@ -33,9 +35,22 @@ if (!i18n.isInitialized) {
     interpolation: {
       escapeValue: false,
     },
+    react: {
+      useSuspense: false,
+    },
   });
+
+  if (typeof window !== "undefined") {
+    i18n.on("languageChanged", (lng) => {
+      try {
+        window.localStorage.setItem(LOCALE_STORAGE_KEY, lng);
+        document.documentElement.lang = lng;
+      } catch {
+        // Ignore storage restrictions
+      }
+    });
+  }
 }
 
-export { i18n };
+export { i18n, I18nextProvider, useTranslation };
 export * from "./formatters";
-export { useTranslation } from "react-i18next";

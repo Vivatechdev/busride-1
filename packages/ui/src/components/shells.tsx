@@ -97,7 +97,7 @@ export function AdminShell({
   const [mobileOpen, setMobileOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const { session, user, stopImpersonation, signOut } = useAuth();
-  const { t } = useTranslation();
+  const { t, i18n: activeI18n } = useTranslation();
 
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between p-4">
@@ -212,7 +212,7 @@ export function AdminShell({
               <Globe className="h-3.5 w-3.5 text-muted-foreground" />
               <select
                 id="locale-select-admin"
-                value={i18n.language}
+                value={activeI18n.language}
                 onChange={(e) => void i18n.changeLanguage(e.target.value)}
                 className="bg-transparent text-xs font-medium text-foreground focus:outline-none"
               >
@@ -255,6 +255,7 @@ export function ParentShell({
   children: React.ReactNode;
 }) {
   const { theme, toggleTheme } = useTheme();
+  const { i18n: activeI18n } = useTranslation();
 
   return (
     <div
@@ -283,15 +284,33 @@ export function ParentShell({
             })}
           </nav>
 
-          <Button
-            variant="ghost"
-            size="icon"
-            className="min-h-[44px] min-w-[44px]"
-            onClick={toggleTheme}
-            aria-label="Toggle color theme"
-          >
-            {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-          </Button>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2 py-1.5">
+              <Globe className="h-3.5 w-3.5 text-muted-foreground" />
+              <select
+                aria-label="Language"
+                value={activeI18n.language}
+                onChange={(e) => void i18n.changeLanguage(e.target.value)}
+                className="bg-transparent text-xs font-medium text-foreground focus:outline-none"
+              >
+                {SUPPORTED_LOCALES.map((loc) => (
+                  <option key={loc.code} value={loc.code}>
+                    {loc.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <Button
+              variant="ghost"
+              size="icon"
+              className="min-h-[44px] min-w-[44px]"
+              onClick={toggleTheme}
+              aria-label="Toggle color theme"
+            >
+              {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+            </Button>
+          </div>
         </div>
       </header>
 

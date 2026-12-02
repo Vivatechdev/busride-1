@@ -10,7 +10,7 @@ import {
   useSchools,
   type LiveBusPosition,
 } from "@busride/api-client";
-import { formatDateTime } from "@busride/i18n";
+import { formatDateTime, useTranslation } from "@busride/i18n";
 import {
   AdminShell,
   Badge,
@@ -25,13 +25,8 @@ import {
   type NavItem,
 } from "@busride/ui";
 
-const PLATFORM_NAV: NavItem[] = [
-  { href: "/platform/overview", label: "Command Center", icon: LayoutDashboard, active: true },
-  { href: "/login", label: "Switch access", icon: Building2 },
-  { href: "/", label: "BusRide Home", icon: ShieldCheck },
-];
-
 export default function PlatformOverviewPage() {
+  const { t, i18n } = useTranslation();
   const { data: schoolsRes, isLoading, isError, refetch } = useSchools({ pageSize: 10 });
   const { data: liveRes } = useLiveBuses();
   const { data: auditRes } = useAuditLogs({ page: 1, pageSize: 6 });
@@ -46,10 +41,21 @@ export default function PlatformOverviewPage() {
 
   const buses = streamBuses.length > 0 ? streamBuses : liveRes?.data ?? [];
 
+  const platformNav: NavItem[] = [
+    {
+      href: "/platform/overview",
+      label: t("nav.platform.commandCenter"),
+      icon: LayoutDashboard,
+      active: true,
+    },
+    { href: "/login", label: t("nav.platform.switchAccess"), icon: Building2 },
+    { href: "/", label: t("nav.platform.home"), icon: ShieldCheck },
+  ];
+
   return (
     <AdminShell
-      surfaceLabel="BusRide · Platform Console"
-      navItems={PLATFORM_NAV}
+      surfaceLabel={t("platformOverview.surfaceLabel")}
+      navItems={platformNav}
       renderLink={(item, className, onClick) => {
         const Icon = item.icon;
         return (
@@ -71,17 +77,17 @@ export default function PlatformOverviewPage() {
           <div className="space-y-6">
             <div>
               <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
-                Platform Command Center
+                {t("platformOverview.title")}
               </h1>
-              <p className="text-sm text-muted-foreground">
-                Cross-school fleet telemetry, tenant status, and recent security activity.
-              </p>
+              <p className="text-sm text-muted-foreground">{t("platformOverview.subtitle")}</p>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Card>
                 <CardContent className="p-5">
-                  <p className="text-xs font-medium text-muted-foreground">Schools</p>
+                  <p className="text-xs font-medium text-muted-foreground">
+                    {t("platformOverview.schools")}
+                  </p>
                   <p className="mt-1 text-2xl font-extrabold text-foreground">
                     {schoolsRes?.meta.total ?? 0}
                   </p>
@@ -89,13 +95,17 @@ export default function PlatformOverviewPage() {
               </Card>
               <Card>
                 <CardContent className="p-5">
-                  <p className="text-xs font-medium text-muted-foreground">Active Live Trips</p>
+                  <p className="text-xs font-medium text-muted-foreground">
+                    {t("platformOverview.activeLiveTrips")}
+                  </p>
                   <p className="mt-1 text-2xl font-extrabold text-primary">{buses.length}</p>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-5">
-                  <p className="text-xs font-medium text-muted-foreground">Audit Events</p>
+                  <p className="text-xs font-medium text-muted-foreground">
+                    {t("platformOverview.auditEvents")}
+                  </p>
                   <p className="mt-1 text-2xl font-extrabold text-foreground">
                     {auditRes?.meta.total ?? 0}
                   </p>
@@ -103,7 +113,9 @@ export default function PlatformOverviewPage() {
               </Card>
               <Card>
                 <CardContent className="p-5">
-                  <p className="text-xs font-medium text-muted-foreground">Ingest Health</p>
+                  <p className="text-xs font-medium text-muted-foreground">
+                    {t("platformOverview.ingestHealth")}
+                  </p>
                   <p className="mt-1 text-2xl font-extrabold text-status-ontime">99.9%</p>
                 </CardContent>
               </Card>
@@ -118,9 +130,9 @@ export default function PlatformOverviewPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-base">
                     <Activity className="h-4 w-4 text-primary" />
-                    Recent Audit Activity
+                    {t("platformOverview.recentAudit")}
                   </CardTitle>
-                  <CardDescription>Immutable action trail</CardDescription>
+                  <CardDescription>{t("platformOverview.immutableTrail")}</CardDescription>
                 </CardHeader>
                 <CardContent className="max-h-[300px] space-y-2.5 overflow-y-auto">
                   {(auditRes?.data ?? []).map((entry) => (
@@ -134,7 +146,11 @@ export default function PlatformOverviewPage() {
                       </div>
                       <p className="mt-1 text-muted-foreground">{entry.diffSummary}</p>
                       <p className="mt-1 font-mono text-[10px] text-muted-foreground">
-                        {formatDateTime(entry.createdAt, { dateStyle: "short", timeStyle: "short" })}
+                        {formatDateTime(entry.createdAt, {
+                          locale: i18n.language,
+                          dateStyle: "short",
+                          timeStyle: "short",
+                        })}
                       </p>
                     </div>
                   ))}

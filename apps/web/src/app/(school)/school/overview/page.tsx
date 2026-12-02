@@ -10,6 +10,7 @@ import {
   useStudents,
   type LiveBusPosition,
 } from "@busride/api-client";
+import { useTranslation } from "@busride/i18n";
 import {
   AdminShell,
   Card,
@@ -24,13 +25,8 @@ import {
   type NavItem,
 } from "@busride/ui";
 
-const SCHOOL_NAV: NavItem[] = [
-  { href: "/school/overview", label: "Overview", icon: LayoutDashboard, active: true },
-  { href: "/login", label: "Switch access", icon: Users },
-  { href: "/", label: "BusRide Home", icon: Bus },
-];
-
 export default function SchoolOverviewPage() {
+  const { t } = useTranslation();
   const { data: liveRes, isLoading, isError, refetch } = useLiveBuses();
   const { data: busesRes } = useBuses({ schoolId: "sch_lagos_prep", pageSize: 24 });
   const { data: studentsRes } = useStudents({ schoolId: "sch_lagos_prep", pageSize: 1 });
@@ -45,10 +41,16 @@ export default function SchoolOverviewPage() {
 
   const liveBuses = streamBuses.length > 0 ? streamBuses : liveRes?.data ?? [];
 
+  const navItems: NavItem[] = [
+    { href: "/school/overview", label: t("nav.school.overview"), icon: LayoutDashboard, active: true },
+    { href: "/login", label: t("nav.school.switchAccess"), icon: Users },
+    { href: "/", label: t("nav.school.home"), icon: Bus },
+  ];
+
   return (
     <AdminShell
-      surfaceLabel="Lekki Heights · School Portal"
-      navItems={SCHOOL_NAV}
+      surfaceLabel={t("schoolOverview.surfaceLabel")}
+      navItems={navItems}
       renderLink={(item, className, onClick) => {
         const Icon = item.icon;
         return (
@@ -70,17 +72,17 @@ export default function SchoolOverviewPage() {
           <div className="space-y-6">
             <div>
               <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
-                Morning Transport Overview
+                {t("schoolOverview.title")}
               </h1>
-              <p className="text-sm text-muted-foreground">
-                Live bus status, active routes, and student boarding counts for today.
-              </p>
+              <p className="text-sm text-muted-foreground">{t("schoolOverview.subtitle")}</p>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Card>
                 <CardContent className="p-5">
-                  <p className="text-xs font-medium text-muted-foreground">Active Buses</p>
+                  <p className="text-xs font-medium text-muted-foreground">
+                    {t("schoolOverview.activeBuses")}
+                  </p>
                   <p className="mt-1 text-2xl font-extrabold text-foreground">
                     {liveBuses.length}
                   </p>
@@ -88,7 +90,9 @@ export default function SchoolOverviewPage() {
               </Card>
               <Card>
                 <CardContent className="p-5">
-                  <p className="text-xs font-medium text-muted-foreground">Fleet Assigned</p>
+                  <p className="text-xs font-medium text-muted-foreground">
+                    {t("schoolOverview.fleetAssigned")}
+                  </p>
                   <p className="mt-1 text-2xl font-extrabold text-foreground">
                     {busesRes?.meta.total ?? 0}
                   </p>
@@ -96,7 +100,9 @@ export default function SchoolOverviewPage() {
               </Card>
               <Card>
                 <CardContent className="p-5">
-                  <p className="text-xs font-medium text-muted-foreground">Registered Riders</p>
+                  <p className="text-xs font-medium text-muted-foreground">
+                    {t("schoolOverview.registeredRiders")}
+                  </p>
                   <p className="mt-1 text-2xl font-extrabold text-foreground">
                     {studentsRes?.meta.total ?? 0}
                   </p>
@@ -104,7 +110,9 @@ export default function SchoolOverviewPage() {
               </Card>
               <Card>
                 <CardContent className="p-5">
-                  <p className="text-xs font-medium text-muted-foreground">On-Time Rate</p>
+                  <p className="text-xs font-medium text-muted-foreground">
+                    {t("schoolOverview.onTimeRate")}
+                  </p>
                   <p className="mt-1 text-2xl font-extrabold text-status-ontime">94%</p>
                 </CardContent>
               </Card>
@@ -119,9 +127,9 @@ export default function SchoolOverviewPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-base">
                     <Route className="h-4 w-4 text-primary" />
-                    Today&apos;s Active Trips
+                    {t("schoolOverview.todaysTrips")}
                   </CardTitle>
-                  <CardDescription>Updated every 5 seconds</CardDescription>
+                  <CardDescription>{t("schoolOverview.updated5s")}</CardDescription>
                 </CardHeader>
                 <CardContent className="max-h-[300px] space-y-2.5 overflow-y-auto">
                   {liveBuses.map((bus) => (

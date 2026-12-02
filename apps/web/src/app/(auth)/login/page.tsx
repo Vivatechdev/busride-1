@@ -3,7 +3,8 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, KeyRound, ShieldCheck } from "lucide-react";
+import { ArrowRight, Globe, KeyRound, ShieldCheck } from "lucide-react";
+import { SUPPORTED_LOCALES, useTranslation } from "@busride/i18n";
 import {
   Badge,
   BusRideLogo,
@@ -23,6 +24,7 @@ import {
 export default function LoginPage() {
   const router = useRouter();
   const { demoUsers, switchUser, user } = useAuth();
+  const { t, i18n } = useTranslation();
   const [phone, setPhone] = useState("+234 803 000 1234");
   const [selectedUserId, setSelectedUserId] = useState("");
 
@@ -30,7 +32,7 @@ export default function LoginPage() {
     await switchUser(userId);
     const picked = demoUsers.find((u) => u.id === userId);
     if (picked) {
-      toast.success(`Signed in as ${picked.name}`);
+      toast.success(picked.name);
       router.push(getHomeRouteForRole(picked.role));
     }
   };
@@ -38,27 +40,42 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <div className="w-full max-w-4xl space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <Link href="/">
             <BusRideLogo />
           </Link>
-          <Button variant="ghost" size="sm" asChild>
-            <Link href="/">Back to home</Link>
-          </Button>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2 py-1.5">
+              <Globe className="h-3.5 w-3.5 text-muted-foreground" />
+              <select
+                aria-label={t("common.language")}
+                value={i18n.language}
+                onChange={(e) => void i18n.changeLanguage(e.target.value)}
+                className="bg-transparent text-xs font-medium text-foreground focus:outline-none"
+              >
+                {SUPPORTED_LOCALES.map((loc) => (
+                  <option key={loc.code} value={loc.code}>
+                    {loc.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <Button variant="ghost" size="sm" asChild>
+              <Link href="/">{t("auth.backHome")}</Link>
+            </Button>
+          </div>
         </div>
 
         <div className="grid gap-6 md:grid-cols-5">
           {/* Phone OTP Sign In */}
           <Card className="md:col-span-2">
             <CardHeader>
-              <CardTitle>Sign in with phone</CardTitle>
-              <CardDescription>
-                Enter your registered school or parent phone number to receive a 6-digit code.
-              </CardDescription>
+              <CardTitle>{t("auth.signInTitle")}</CardTitle>
+              <CardDescription>{t("auth.signInSubtitle")}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="login-phone">Phone number</Label>
+                <Label htmlFor="login-phone">{t("auth.phoneLabel")}</Label>
                 <Input
                   id="login-phone"
                   value={phone}
@@ -71,7 +88,7 @@ export default function LoginPage() {
                 onClick={() => router.push(`/verify-otp?phone=${encodeURIComponent(phone)}`)}
               >
                 <KeyRound className="h-4 w-4" />
-                Continue with OTP
+                {t("auth.continueOtp")}
               </Button>
             </CardContent>
           </Card>
@@ -81,11 +98,9 @@ export default function LoginPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <ShieldCheck className="h-5 w-5 text-primary" />
-                Switch Workspace Access
+                {t("auth.switchTitle")}
               </CardTitle>
-              <CardDescription>
-                Select an account to open BusRide with that role&apos;s permissions.
-              </CardDescription>
+              <CardDescription>{t("auth.switchSubtitle")}</CardDescription>
             </CardHeader>
             <CardContent className="grid max-h-[420px] gap-2.5 overflow-y-auto sm:grid-cols-2">
               {demoUsers.map((account) => {

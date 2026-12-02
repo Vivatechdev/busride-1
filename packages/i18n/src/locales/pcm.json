@@ -1,24 +1,253 @@
 {
   "app": {
     "name": "BusRide",
-    "tagline": "Track school bus live for Nigerian schools and parents"
+    "tagline": "Track school bus live for Nigerian schools and parents",
+    "loggedActionHint": "Dis action dey enter audit record."
   },
   "common": {
-    "loading": "E dey load…",
+    "loading": "E dey load data…",
     "retry": "Try am again",
     "save": "Save am",
     "cancel": "Cancel",
     "confirm": "Confirm",
+    "delete": "Delete",
+    "searchPlaceholder": "Find records…",
+    "exportCsv": "Download CSV",
     "reveal": "Show am",
     "hide": "Hide am",
+    "maskedHint": "Dem hide am for privacy. If you show am e go enter log.",
+    "columns": "Columns",
+    "selected": "You don pick {{count}}",
+    "rowsPerPage": "Rows",
+    "pageOf": "Page {{page}} inside {{totalPages}}",
+    "reasonLabel": "Reason (must write am)",
+    "reasonPlaceholder": "Talk why you dey do dis action…",
+    "typeToConfirm": "Type {{phrase}} to confirm",
+    "unsavedWarning": "You never save your changes. You sure say you wan comot?",
+    "backHome": "Go back to BusRide",
+    "signOut": "Comot",
     "signIn": "Enter inside",
-    "signOut": "Comot"
+    "switchAccess": "Change access",
+    "openDashboard": "Open Dashboard",
+    "language": "Language",
+    "justNow": "Just now"
+  },
+  "states": {
+    "loadingTitle": "E dey bring live records",
+    "loadingBody": "Abeg wait small make we load dis page.",
+    "emptyTitle": "Nothing dey here yet",
+    "emptyBody": "No record match wetin you find, or dem never add anything yet.",
+    "errorTitle": "Something go wrong",
+    "errorBody": "We no fit load dis page now. Check your network or try am again.",
+    "noPermissionTitle": "Access dey blocked",
+    "noPermissionBody": "Your role no get permission to view dis page.",
+    "maintenanceTitle": "Quick maintenance dey go on",
+    "maintenanceBody": "BusRide dey do small upgrade. Live bus tracking go come back sharp-sharp.",
+    "notFoundTitle": "Page no dey",
+    "notFoundBody": "Dis page no dey or dem don move am.",
+    "unexpectedErrorTitle": "App error don happen (500)",
+    "unexpectedErrorBody": "Something fail as dis page dey load. You fit try am again."
   },
   "status": {
     "on_time": "E dey on time",
     "delayed": "E don late small",
     "silent": "No network",
     "stale": "Old location",
-    "completed": "Trip don finish"
+    "completed": "Trip don finish",
+    "active": "Active",
+    "trial": "Trial",
+    "suspended": "Suspended",
+    "cancelled": "Cancelled",
+    "paid": "Paid",
+    "pending": "Pending",
+    "overdue": "Overdue",
+    "refunded": "Refunded"
+  },
+  "map": {
+    "liveBuses": "{{count}} live buses",
+    "clustered": "Grouped",
+    "nextStop": "Next bus stop",
+    "eta": "ETA",
+    "lastSeen": "Last time e show",
+    "unavailableTitle": "Map no fit open for dis browser",
+    "unavailableBody": "Live GPS updates still dey enter ({{count}} active buses)."
+  },
+  "home": {
+    "nav": {
+      "howItWorks": "How e dey work",
+      "workspaces": "Workspaces",
+      "pricing": "Pricing"
+    },
+    "hero": {
+      "badge": "Live school bus tracking for Lagos & Abuja",
+      "titlePrefix": "Know where school bus dey,",
+      "titleHighlight": "before e reach your gate.",
+      "subtitle": "Drivers dey share location straight from dia phone—no need to put any tracker inside bus. Parents go dey see correct arrival alert, and schools go control route, boarding, and safety for one place.",
+      "ctaSchool": "School Portal",
+      "ctaParent": "Parent Live View",
+      "ctaRole": "Pick another role",
+      "bulletHardware": "No hardware to install",
+      "bulletBoarding": "Verified boarding & pickup pass",
+      "bulletLowData": "E dey work well for 3G Android phone"
+    },
+    "dispatch": {
+      "nextStop": "Next bus stop",
+      "arrivalEta": "Arrival time",
+      "signal": "Signal",
+      "driver": "Driver",
+      "openParentTrack": "Open Parent Track →"
+    },
+    "how": {
+      "eyebrow": "How e dey work",
+      "heading": "Peace of mind for parents. Clear control for schools.",
+      "step1Title": "1. Driver go press Start Trip",
+      "step1Body": "No tracker dey inside bus. Driver or attendant go just use dia Android phone send location and mark pikin wey enter or drop.",
+      "step2Title": "2. Parents dey see live time & alert",
+      "step2Body": "Parents go see where bus dey within two seconds, get alert when e near dia stop, and give pickup pass with code.",
+      "step3Title": "3. School office no go receive plenty call",
+      "step3Body": "Transport head go see all active bus for one screen, notice delay sharp-sharp, replay old trip, and download attendance."
+    },
+    "portals": {
+      "eyebrow": "Built for Schools & Families",
+      "heading": "Two clean views wey dey sync live",
+      "subtitle": "Open school transport dashboard or check how parents dey track dia pikin.",
+      "signInBtn": "Sign in to your account",
+      "schoolBadge": "For Schools",
+      "schoolTitle": "School Dashboard",
+      "schoolBody": "Manage buses, routes, drivers, student lists, live trips, attendance, and parent announcements from one place.",
+      "schoolOpen": "Open School Portal",
+      "schoolViewer": "Read-only view",
+      "parentBadge": "For Parents",
+      "parentTitle": "Parent App",
+      "parentBody": "Mobile live bus tracking, arrival countdown, boarding alerts, absence report, and pickup pass.",
+      "parentOpen": "Open Parent App"
+    },
+    "pricing": {
+      "eyebrow": "Pricing",
+      "heading": "Easy per-bus plans, or parent pass-through",
+      "pilotPrefix": "Start 30-day pilot with code",
+      "popular": "Popular",
+      "perBusMonth": "/ bus / month",
+      "billed": "Billed {{cycles}}",
+      "getStarted": "Start now",
+      "passThroughTitle": "Parent Pass-Through Plan:",
+      "passThroughBody": "{{monthly}}/student/month ({{termly}} per term) with {{share}}% for school."
+    },
+    "footer": {
+      "schoolPortal": "School Portal",
+      "parentApp": "Parent App",
+      "signIn": "Sign in",
+      "systemStatus": "System status"
+    }
+  },
+  "auth": {
+    "backHome": "Go back home",
+    "signInTitle": "Enter with phone number",
+    "signInSubtitle": "Put your school or parent phone number to collect 6-digit code.",
+    "phoneLabel": "Phone number",
+    "continueOtp": "Continue with OTP",
+    "switchTitle": "Change Workspace Access",
+    "switchSubtitle": "Pick one account to open BusRide with dat role permission.",
+    "otpTitle": "Put verification code",
+    "otpSubtitle": "Enter the 6-digit code wey enter your phone to open BusRide.",
+    "otpLabel": "One-time code",
+    "verifyContinue": "Verify & enter",
+    "backSignIn": "Go back to sign in"
+  },
+  "schoolOverview": {
+    "surfaceLabel": "Lekki Heights · School Portal",
+    "title": "Morning Transport Overview",
+    "subtitle": "Live bus update, active routes, and student boarding count for today.",
+    "activeBuses": "Active Buses",
+    "fleetAssigned": "Buses Assigned",
+    "registeredRiders": "Registered Students",
+    "onTimeRate": "On-Time Rate",
+    "todaysTrips": "Today Active Trips",
+    "updated5s": "E dey update every 5 seconds"
+  },
+  "parentHome": {
+    "morningPickup": "Morning Pickup",
+    "nextStop": "Next bus stop",
+    "arrivingIn": "E go reach in",
+    "updated": "Last update",
+    "todaysUpdates": "Today Updates",
+    "update1Label": "Trip don start:",
+    "update1Body": "Driver comot park on time.",
+    "update2Label": "Pickup pass ready:",
+    "update2Body": "Use your 4-digit code when dem drop pikin."
+  },
+  "platformOverview": {
+    "surfaceLabel": "BusRide · Platform Console",
+    "commandCenter": "Command Center",
+    "title": "Platform Command Center",
+    "subtitle": "All-school fleet updates, tenant status, and recent security logs.",
+    "schools": "Schools",
+    "activeLiveTrips": "Active Live Trips",
+    "auditEvents": "Audit Events",
+    "ingestHealth": "System Health",
+    "recentAudit": "Recent Audit Activity",
+    "immutableTrail": "Permanent action log"
+  },
+  "nav": {
+    "school": {
+      "overview": "Overview",
+      "switchAccess": "Change access",
+      "home": "BusRide Home",
+      "live": "Live monitor",
+      "buses": "Buses",
+      "staff": "Drivers & attendants",
+      "routes": "Routes",
+      "students": "Students",
+      "trips": "Trip history",
+      "attendance": "Attendance",
+      "alerts": "Alerts & SOS",
+      "announcements": "Announcements",
+      "reports": "Reports",
+      "billing": "Billing",
+      "settings": "Settings",
+      "users": "Users & roles"
+    },
+    "parent": {
+      "home": "Home",
+      "track": "Live",
+      "access": "Access",
+      "history": "Trips",
+      "alerts": "Alerts",
+      "portal": "Portal",
+      "more": "More"
+    },
+    "platform": {
+      "overview": "Overview",
+      "commandCenter": "Command Center",
+      "switchAccess": "Change access",
+      "home": "BusRide Home",
+      "liveMap": "Live map",
+      "incidents": "Incidents",
+      "schools": "Schools",
+      "users": "Users & roles",
+      "data": "Data manager",
+      "ops": "Live operations",
+      "notifications": "Notifications",
+      "billing": "Billing",
+      "config": "Flags & config",
+      "cms": "Site CMS",
+      "support": "Support",
+      "health": "Platform health",
+      "security": "Security & audit"
+    }
+  },
+  "devPanel": {
+    "title": "Access & Controls",
+    "accessLabel": "Access",
+    "roleSwitcher": "Workspace Access / Role",
+    "stateForcer": "Screen State",
+    "simulator": "Live Fleet Feed",
+    "resetMocks": "Reset Data",
+    "restoreFleet": "Reset all buses",
+    "themeLabel": "Theme",
+    "triggerDelay": "Delay bus",
+    "triggerSilent": "Bus silent",
+    "triggerStale": "Old GPS (>2m)",
+    "triggerEarlyEnd": "End trip early"
   }
 }

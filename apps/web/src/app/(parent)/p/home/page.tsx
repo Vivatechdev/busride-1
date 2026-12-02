@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Bell, Bus, Clock, Home, MapPin, Navigation, Settings } from "lucide-react";
 import { subscribeLiveFleetStream, useLiveBuses, type LiveBusPosition } from "@busride/api-client";
-import { formatMinutesAgo } from "@busride/i18n";
+import { formatMinutesAgo, useTranslation } from "@busride/i18n";
 import {
   Card,
   CardContent,
@@ -19,15 +19,8 @@ import {
   type NavItem,
 } from "@busride/ui";
 
-const PARENT_NAV: NavItem[] = [
-  { href: "/p/home", label: "Home", icon: Home, active: true },
-  { href: "/p/home#map", label: "Live", icon: MapPin },
-  { href: "/login", label: "Access", icon: Clock },
-  { href: "/p/home#alerts", label: "Alerts", icon: Bell },
-  { href: "/", label: "Portal", icon: Settings },
-];
-
 export default function ParentHomePage() {
+  const { t } = useTranslation();
   const { data: liveRes, isLoading, isError, refetch } = useLiveBuses();
   const [streamBuses, setStreamBuses] = useState<LiveBusPosition[]>([]);
 
@@ -42,10 +35,18 @@ export default function ParentHomePage() {
   const childBus = buses[0] ?? null;
   const freshness = childBus ? formatMinutesAgo(childBus.lastPingAt) : null;
 
+  const parentNav: NavItem[] = [
+    { href: "/p/home", label: t("nav.parent.home"), icon: Home, active: true },
+    { href: "/p/home#map", label: t("nav.parent.track"), icon: MapPin },
+    { href: "/login", label: t("nav.parent.access"), icon: Clock },
+    { href: "/p/home#alerts", label: t("nav.parent.alerts"), icon: Bell },
+    { href: "/", label: t("nav.parent.portal"), icon: Settings },
+  ];
+
   return (
     <ParentShell
       schoolName="Lekki Heights Preparatory"
-      navItems={PARENT_NAV}
+      navItems={parentNav}
       renderLink={(item, className) => {
         const Icon = item.icon;
         return (
@@ -73,7 +74,7 @@ export default function ParentHomePage() {
                       </div>
                       <div>
                         <CardTitle className="text-base">
-                          {childBus?.busLabel ?? "Bus 01"} · Morning Pickup
+                          {childBus?.busLabel ?? "Bus 01"} · {t("parentHome.morningPickup")}
                         </CardTitle>
                         <CardDescription>
                           {childBus?.routeName ?? "Admiralty Way Express"}
@@ -85,22 +86,22 @@ export default function ParentHomePage() {
                 </CardHeader>
                 <CardContent className="grid grid-cols-3 gap-2 border-t border-border pt-3 text-xs">
                   <div>
-                    <span className="text-muted-foreground">Next stop</span>
+                    <span className="text-muted-foreground">{t("parentHome.nextStop")}</span>
                     <p className="truncate font-semibold text-foreground">
                       {childBus?.nextStopName ?? "Chevron Stop 3"}
                     </p>
                   </div>
                   <div>
-                    <span className="text-muted-foreground">Arriving in</span>
+                    <span className="text-muted-foreground">{t("parentHome.arrivingIn")}</span>
                     <p className="font-mono text-sm font-extrabold text-primary">
                       {childBus ? `${childBus.etaMinutes} min` : "—"}
                     </p>
                   </div>
                   <div>
-                    <span className="text-muted-foreground">Updated</span>
+                    <span className="text-muted-foreground">{t("parentHome.updated")}</span>
                     <p className="flex items-center gap-1 font-semibold text-foreground">
                       <Navigation className="h-3 w-3 text-primary" />
-                      {freshness?.label ?? "Just now"}
+                      {freshness?.label ?? t("common.justNow")}
                     </p>
                   </div>
                 </CardContent>
@@ -108,16 +109,16 @@ export default function ParentHomePage() {
 
               <Card id="alerts">
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-sm">Today&apos;s Updates</CardTitle>
+                  <CardTitle className="text-sm">{t("parentHome.todaysUpdates")}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2 text-xs text-muted-foreground">
                   <div className="rounded-xl bg-surface-subtle p-3">
-                    <strong className="text-foreground">Trip started:</strong> Driver departed the
-                    depot on schedule.
+                    <strong className="text-foreground">{t("parentHome.update1Label")}</strong>{" "}
+                    {t("parentHome.update1Body")}
                   </div>
                   <div className="rounded-xl bg-surface-subtle p-3">
-                    <strong className="text-foreground">Pickup pass ready:</strong> Use your 4-digit
-                    code at afternoon drop-off.
+                    <strong className="text-foreground">{t("parentHome.update2Label")}</strong>{" "}
+                    {t("parentHome.update2Body")}
                   </div>
                 </CardContent>
               </Card>

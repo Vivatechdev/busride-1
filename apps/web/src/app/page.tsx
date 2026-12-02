@@ -9,6 +9,7 @@ import {
   Bus,
   Check,
   Clock,
+  Globe,
   MapPin,
   Navigation,
   PhoneOff,
@@ -22,7 +23,12 @@ import {
   type LiveBusPosition,
   type RoleId,
 } from "@busride/api-client";
-import { formatCurrency, formatMinutesAgo } from "@busride/i18n";
+import {
+  SUPPORTED_LOCALES,
+  formatCurrency,
+  formatMinutesAgo,
+  useTranslation,
+} from "@busride/i18n";
 import {
   BusRideLogo,
   Button,
@@ -37,6 +43,7 @@ export default function HomePage() {
   const { demoUsers, switchUser } = useAuth();
   const { data: liveRes } = useLiveBuses();
   const { data: pricingRes } = usePricing();
+  const { t, i18n } = useTranslation();
   const [streamBuses, setStreamBuses] = useState<LiveBusPosition[]>([]);
 
   useEffect(() => {
@@ -56,7 +63,7 @@ export default function HomePage() {
     const matching = demoUsers.find((u) => u.role === targetRole);
     if (matching) {
       await switchUser(matching.id);
-      toast.success(`Entered workspace as ${matching.name}`);
+      toast.success(matching.name);
     }
     router.push(getHomeRouteForRole(targetRole));
   };
@@ -65,32 +72,45 @@ export default function HomePage() {
     <div className="min-h-screen bg-white text-foreground">
       {/* Navigation */}
       <header className="sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link href="/" className="focus:outline-none">
             <BusRideLogo />
           </Link>
 
           <nav className="hidden items-center gap-7 text-sm font-medium text-muted-foreground md:flex">
             <a href="#how-it-works" className="transition hover:text-foreground">
-              How it works
+              {t("home.nav.howItWorks")}
             </a>
             <a href="#workspaces" className="transition hover:text-foreground">
-              Workspaces
+              {t("home.nav.workspaces")}
             </a>
             <a href="#pricing" className="transition hover:text-foreground">
-              Pricing
+              {t("home.nav.pricing")}
             </a>
           </nav>
 
-          <div className="flex items-center gap-2.5">
-            <Button variant="ghost" size="sm" asChild>
-              <Link href="/login">Switch access</Link>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 rounded-lg border border-border bg-white px-2 py-1.5">
+              <Globe className="h-3.5 w-3.5 text-muted-foreground" />
+              <select
+                aria-label={t("common.language")}
+                value={i18n.language}
+                onChange={(e) => void i18n.changeLanguage(e.target.value)}
+                className="bg-transparent text-xs font-medium text-foreground focus:outline-none"
+              >
+                {SUPPORTED_LOCALES.map((loc) => (
+                  <option key={loc.code} value={loc.code}>
+                    {loc.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <Button variant="ghost" size="sm" className="hidden sm:inline-flex" asChild>
+              <Link href="/login">{t("common.switchAccess")}</Link>
             </Button>
-            <Button
-              size="sm"
-              onClick={() => void openWorkspaceAs("school_owner")}
-            >
-              Open Dashboard
+            <Button size="sm" onClick={() => void openWorkspaceAs("school_owner")}>
+              {t("common.openDashboard")}
             </Button>
           </div>
         </div>
@@ -102,56 +122,47 @@ export default function HomePage() {
           <div className="space-y-6 lg:col-span-7">
             <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary-soft px-3.5 py-1 text-xs font-semibold text-accent-foreground">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-              Live school transport across Lagos &amp; Abuja
+              {t("home.hero.badge")}
             </div>
 
             <h1 className="text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:leading-[1.1]">
-              Know where the school bus is,{" "}
-              <span className="text-primary">before it reaches your gate.</span>
+              {t("home.hero.titlePrefix")}{" "}
+              <span className="text-primary">{t("home.hero.titleHighlight")}</span>
             </h1>
 
             <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Drivers broadcast straight from their phones—no vehicle hardware required. Parents get
-              calm, accurate arrival alerts, while schools manage routes, boarding, and safety from
-              one place.
+              {t("home.hero.subtitle")}
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Button
-                size="lg"
-                onClick={() => void openWorkspaceAs("school_owner")}
-              >
-                School Portal
+              <Button size="lg" onClick={() => void openWorkspaceAs("school_owner")}>
+                {t("home.hero.ctaSchool")}
                 <ArrowRight className="h-4 w-4" />
               </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                onClick={() => void openWorkspaceAs("guardian")}
-              >
+              <Button size="lg" variant="outline" onClick={() => void openWorkspaceAs("guardian")}>
                 <Smartphone className="h-4 w-4 text-primary" />
-                Parent Live View
+                {t("home.hero.ctaParent")}
               </Button>
               <Link
                 href="/login"
                 className="px-2 text-sm font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
               >
-                Choose another role
+                {t("home.hero.ctaRole")}
               </Link>
             </div>
 
             <div className="flex flex-wrap items-center gap-6 pt-3 text-xs font-medium text-muted-foreground">
               <span className="flex items-center gap-1.5">
                 <Check className="h-4 w-4 text-primary" />
-                Zero hardware installation
+                {t("home.hero.bulletHardware")}
               </span>
               <span className="flex items-center gap-1.5">
                 <Check className="h-4 w-4 text-primary" />
-                Verified boarding &amp; pickup pass
+                {t("home.hero.bulletBoarding")}
               </span>
               <span className="flex items-center gap-1.5">
                 <Check className="h-4 w-4 text-primary" />
-                Works on 3G Android phones
+                {t("home.hero.bulletLowData")}
               </span>
             </div>
           </div>
@@ -166,7 +177,9 @@ export default function HomePage() {
                   </div>
                   <div>
                     <p className="text-sm font-bold text-foreground">
-                      {featuredBus ? `${featuredBus.busLabel} · ${featuredBus.plateNumber}` : "Bus 01 · LSD-310KJA"}
+                      {featuredBus
+                        ? `${featuredBus.busLabel} · ${featuredBus.plateNumber}`
+                        : "Bus 01 · LSD-310KJA"}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {featuredBus?.schoolName ?? "Lekki Heights Preparatory"}
@@ -178,22 +191,28 @@ export default function HomePage() {
 
               <div className="mt-4 grid grid-cols-3 gap-3 rounded-2xl bg-[#FFFBF7] p-3.5">
                 <div>
-                  <p className="text-[11px] font-medium text-muted-foreground">Next stop</p>
+                  <p className="text-[11px] font-medium text-muted-foreground">
+                    {t("home.dispatch.nextStop")}
+                  </p>
                   <p className="mt-0.5 truncate text-xs font-bold text-foreground">
                     {featuredBus?.nextStopName ?? "Chevron Drive Stop 3"}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-medium text-muted-foreground">Arrival ETA</p>
+                  <p className="text-[11px] font-medium text-muted-foreground">
+                    {t("home.dispatch.arrivalEta")}
+                  </p>
                   <p className="mt-0.5 font-mono text-sm font-extrabold text-primary">
                     {featuredBus ? `${featuredBus.etaMinutes} min` : "6 min"}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-medium text-muted-foreground">Signal</p>
+                  <p className="text-[11px] font-medium text-muted-foreground">
+                    {t("home.dispatch.signal")}
+                  </p>
                   <p className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-foreground">
                     <Navigation className="h-3 w-3 text-primary" />
-                    {featuredFreshness?.label ?? "Just now"}
+                    {featuredFreshness?.label ?? t("common.justNow")}
                   </p>
                 </div>
               </div>
@@ -237,7 +256,7 @@ export default function HomePage() {
 
               <div className="mt-5 flex items-center justify-between border-t border-border pt-3.5 text-xs">
                 <span className="text-muted-foreground">
-                  Driver:{" "}
+                  {t("home.dispatch.driver")}:{" "}
                   <strong className="text-foreground">
                     {featuredBus?.driverName ?? "Chinedu Okafor"}
                   </strong>
@@ -247,7 +266,7 @@ export default function HomePage() {
                   onClick={() => void openWorkspaceAs("guardian")}
                   className="font-semibold text-primary hover:underline"
                 >
-                  Open Parent Track →
+                  {t("home.dispatch.openParentTrack")}
                 </button>
               </div>
             </div>
@@ -258,9 +277,11 @@ export default function HomePage() {
       {/* How It Works */}
       <section id="how-it-works" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <div className="max-w-2xl space-y-2">
-          <p className="text-xs font-bold uppercase tracking-wider text-primary">How it works</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-primary">
+            {t("home.how.eyebrow")}
+          </p>
           <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-            Calm mornings for parents. Full visibility for schools.
+            {t("home.how.heading")}
           </h2>
         </div>
 
@@ -270,11 +291,10 @@ export default function HomePage() {
               <MapPin className="h-5 w-5" />
             </div>
             <h3 className="mt-5 text-base font-bold text-foreground">
-              1. Driver taps Start Trip
+              {t("home.how.step1Title")}
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              No trackers bolted into buses. The driver or attendant uses their Android phone to
-              broadcast location and tick students on and off at each stop.
+              {t("home.how.step1Body")}
             </p>
           </div>
 
@@ -283,11 +303,10 @@ export default function HomePage() {
               <BellRing className="h-5 w-5" />
             </div>
             <h3 className="mt-5 text-base font-bold text-foreground">
-              2. Parents see live ETA &amp; alerts
+              {t("home.how.step2Title")}
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Parents see where the bus is within two seconds, get notified when it approaches their
-              stop, and authorize pickup persons with expiring QR passes.
+              {t("home.how.step2Body")}
             </p>
           </div>
 
@@ -296,11 +315,10 @@ export default function HomePage() {
               <PhoneOff className="h-5 w-5" />
             </div>
             <h3 className="mt-5 text-base font-bold text-foreground">
-              3. Front desk stops fielding calls
+              {t("home.how.step3Title")}
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Transport heads watch every active bus on one screen, spot delays or silent GPS early,
-              replay past trips, and export termly attendance logs.
+              {t("home.how.step3Body")}
             </p>
           </div>
         </div>
@@ -312,17 +330,15 @@ export default function HomePage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-xl space-y-2">
               <p className="text-xs font-bold uppercase tracking-wider text-primary">
-                Built for Schools &amp; Families
+                {t("home.portals.eyebrow")}
               </p>
               <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-                Two tailored experiences, synced in real time
+                {t("home.portals.heading")}
               </h2>
-              <p className="text-sm text-muted-foreground">
-                Open the school transport dashboard or preview the parent mobile experience.
-              </p>
+              <p className="text-sm text-muted-foreground">{t("home.portals.subtitle")}</p>
             </div>
             <Button variant="outline" asChild>
-              <Link href="/login">Sign in to your account</Link>
+              <Link href="/login">{t("home.portals.signInBtn")}</Link>
             </Button>
           </div>
 
@@ -334,13 +350,14 @@ export default function HomePage() {
                     <Users className="h-5 w-5" />
                   </span>
                   <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-accent-foreground">
-                    For Schools
+                    {t("home.portals.schoolBadge")}
                   </span>
                 </div>
-                <h3 className="mt-5 text-xl font-bold text-foreground">School Dashboard</h3>
+                <h3 className="mt-5 text-xl font-bold text-foreground">
+                  {t("home.portals.schoolTitle")}
+                </h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  Manage buses, routes, drivers, student rosters, live trips, attendance, and
-                  parent announcements from one calm control view.
+                  {t("home.portals.schoolBody")}
                 </p>
               </div>
               <div className="mt-7 flex flex-wrap gap-2.5">
@@ -348,13 +365,13 @@ export default function HomePage() {
                   className="flex-1"
                   onClick={() => void openWorkspaceAs("school_owner")}
                 >
-                  Open School Portal
+                  {t("home.portals.schoolOpen")}
                 </Button>
                 <Button
                   variant="outline"
                   onClick={() => void openWorkspaceAs("school_viewer")}
                 >
-                  Read-only view
+                  {t("home.portals.schoolViewer")}
                 </Button>
               </div>
             </div>
@@ -366,21 +383,19 @@ export default function HomePage() {
                     <Smartphone className="h-5 w-5" />
                   </span>
                   <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-accent-foreground">
-                    For Parents
+                    {t("home.portals.parentBadge")}
                   </span>
                 </div>
-                <h3 className="mt-5 text-xl font-bold text-foreground">Parent App</h3>
+                <h3 className="mt-5 text-xl font-bold text-foreground">
+                  {t("home.portals.parentTitle")}
+                </h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  Mobile-first live bus tracking, arrival countdowns, boarding alerts, absence
-                  reporting, and verified pickup passes.
+                  {t("home.portals.parentBody")}
                 </p>
               </div>
               <div className="mt-7">
-                <Button
-                  className="w-full"
-                  onClick={() => void openWorkspaceAs("guardian")}
-                >
-                  Open Parent App
+                <Button className="w-full" onClick={() => void openWorkspaceAs("guardian")}>
+                  {t("home.portals.parentOpen")}
                 </Button>
               </div>
             </div>
@@ -391,12 +406,14 @@ export default function HomePage() {
       {/* Pricing */}
       <section id="pricing" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <div className="max-w-2xl space-y-2">
-          <p className="text-xs font-bold uppercase tracking-wider text-primary">Pricing</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-primary">
+            {t("home.pricing.eyebrow")}
+          </p>
           <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-            Simple per-bus plans, or parent pass-through
+            {t("home.pricing.heading")}
           </h2>
           <p className="text-sm text-muted-foreground">
-            Start with a 30-day pilot using code{" "}
+            {t("home.pricing.pilotPrefix")}{" "}
             <strong className="font-mono text-primary">
               {pricingRes?.data.coupon.code ?? "WELCOME30"}
             </strong>
@@ -421,7 +438,7 @@ export default function HomePage() {
                     <h3 className="text-lg font-bold text-foreground">{plan.name}</h3>
                     {highlighted && (
                       <span className="rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-bold text-white">
-                        Popular
+                        {t("home.pricing.popular")}
                       </span>
                     )}
                   </div>
@@ -432,10 +449,12 @@ export default function HomePage() {
                     <span className="text-3xl font-extrabold text-foreground">
                       {formatCurrency(plan.pricePerBusMonth)}
                     </span>
-                    <span className="text-xs text-muted-foreground">/ bus / month</span>
+                    <span className="text-xs text-muted-foreground">
+                      {t("home.pricing.perBusMonth")}
+                    </span>
                   </div>
                   <p className="mt-2 text-xs text-muted-foreground">
-                    Billed {plan.billingCycles.join(" or ")}
+                    {t("home.pricing.billed", { cycles: plan.billingCycles.join(" / ") })}
                   </p>
                 </div>
 
@@ -444,7 +463,7 @@ export default function HomePage() {
                   variant={highlighted ? "default" : "outline"}
                   asChild
                 >
-                  <Link href="/login">Get started</Link>
+                  <Link href="/login">{t("home.pricing.getStarted")}</Link>
                 </Button>
               </div>
             );
@@ -454,12 +473,15 @@ export default function HomePage() {
         {passThrough && (
           <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-[#FFFBF7] px-6 py-4 text-sm">
             <div>
-              <span className="font-bold text-foreground">Parent Pass-Through Option: </span>
+              <span className="font-bold text-foreground">
+                {t("home.pricing.passThroughTitle")}{" "}
+              </span>
               <span className="text-muted-foreground">
-                {formatCurrency(passThrough.pricePerStudentMonth)}/student/month (
-                {formatCurrency(passThrough.pricePerStudentTerm)} per term) with{" "}
-                <strong className="text-foreground">{passThrough.schoolSharePercent}%</strong>{" "}
-                retained by the school.
+                {t("home.pricing.passThroughBody", {
+                  monthly: formatCurrency(passThrough.pricePerStudentMonth),
+                  termly: formatCurrency(passThrough.pricePerStudentTerm),
+                  share: passThrough.schoolSharePercent,
+                })}
               </span>
             </div>
             <Clock className="h-4 w-4 text-primary" />
@@ -473,16 +495,16 @@ export default function HomePage() {
           <BusRideLogo />
           <div className="flex flex-wrap items-center gap-5">
             <Link href="/school/overview" className="hover:text-foreground">
-              School Portal
+              {t("home.footer.schoolPortal")}
             </Link>
             <Link href="/p/home" className="hover:text-foreground">
-              Parent App
+              {t("home.footer.parentApp")}
             </Link>
             <Link href="/login" className="hover:text-foreground">
-              Sign in
+              {t("home.footer.signIn")}
             </Link>
             <Link href="/maintenance" className="hover:text-foreground">
-              System status
+              {t("home.footer.systemStatus")}
             </Link>
           </div>
         </div>

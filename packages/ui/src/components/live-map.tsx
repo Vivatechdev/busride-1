@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Bus as BusIcon, MapPin, Navigation, Radio } from "lucide-react";
 import { appEnv, type BusLiveStatus, type LiveBusPosition } from "@busride/api-client";
-import { formatMinutesAgo } from "@busride/i18n";
+import { formatMinutesAgo, useTranslation } from "@busride/i18n";
 import { cn } from "../lib/utils";
 import { StatusPill } from "./primitives";
 
@@ -35,6 +35,7 @@ export function LiveMap({
   const markersRef = useRef<Map<string, import("maplibre-gl").Marker>>(new Map());
   const [mapError, setMapError] = useState(false);
   const [mapReady, setMapReady] = useState(false);
+  const { t } = useTranslation();
 
   const selectedBus = useMemo(
     () => buses.find((b) => b.tripId === selectedTripId) ?? buses[0] ?? null,
@@ -320,10 +321,10 @@ export function LiveMap({
         <div className="flex h-full flex-col items-center justify-center gap-2 bg-surface-subtle p-6 text-center">
           <MapPin className="h-8 w-8 text-primary" />
           <p className="text-sm font-semibold text-foreground">
-            Interactive map unavailable in this browser context
+            {t("map.unavailableTitle")}
           </p>
           <p className="max-w-sm text-xs text-muted-foreground">
-            Live GPS telemetry continues streaming below ({buses.length} active buses).
+            {t("map.unavailableBody", { count: buses.length })}
           </p>
         </div>
       ) : (
@@ -334,10 +335,10 @@ export function LiveMap({
       <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-2">
         <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-border bg-surface/95 px-3 py-1.5 text-xs font-semibold text-foreground shadow-soft backdrop-blur">
           <Radio className="h-3.5 w-3.5 animate-pulse text-primary" />
-          <span>{buses.length} live buses</span>
+          <span>{t("map.liveBuses", { count: buses.length })}</span>
           {useClustering && (
             <span className="rounded bg-primary-soft px-1.5 py-0.5 text-[10px] text-accent-foreground">
-              Clustered
+              {t("map.clustered")}
             </span>
           )}
         </div>
@@ -363,17 +364,17 @@ export function LiveMap({
 
           <div className="mt-3 grid grid-cols-3 gap-2 border-t border-border pt-2.5 text-xs">
             <div>
-              <span className="text-muted-foreground">Next stop</span>
+              <span className="text-muted-foreground">{t("map.nextStop")}</span>
               <p className="truncate font-semibold text-foreground">{selectedBus.nextStopName}</p>
             </div>
             <div>
-              <span className="text-muted-foreground">ETA</span>
+              <span className="text-muted-foreground">{t("map.eta")}</span>
               <p className="font-mono font-semibold text-foreground">
                 {selectedBus.etaMinutes} min
               </p>
             </div>
             <div>
-              <span className="text-muted-foreground">Last seen</span>
+              <span className="text-muted-foreground">{t("map.lastSeen")}</span>
               <p
                 className={cn(
                   "flex items-center gap-1 font-semibold",

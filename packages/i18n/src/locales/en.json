@@ -24,10 +24,13 @@
     "reasonPlaceholder": "Explain why you are performing this action…",
     "typeToConfirm": "Type {{phrase}} to confirm",
     "unsavedWarning": "You have unsaved changes. Are you sure you want to leave?",
-    "backHome": "Back to dashboard",
+    "backHome": "Back to BusRide",
     "signOut": "Sign out",
     "signIn": "Sign in",
-    "switchRole": "Switch role"
+    "switchAccess": "Switch access",
+    "openDashboard": "Open Dashboard",
+    "language": "Language",
+    "justNow": "Just now"
   },
   "states": {
     "loadingTitle": "Fetching live records",
@@ -39,7 +42,11 @@
     "noPermissionTitle": "Access restricted",
     "noPermissionBody": "Your current role does not have permission to view this screen.",
     "maintenanceTitle": "Scheduled maintenance",
-    "maintenanceBody": "BusRide is undergoing quick maintenance. Live tracking will be right back."
+    "maintenanceBody": "BusRide is undergoing a quick scheduled upgrade. Live bus tracking will resume shortly.",
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "The page you are looking for does not exist or has been moved.",
+    "unexpectedErrorTitle": "Unexpected application error (500)",
+    "unexpectedErrorBody": "Something failed while rendering this screen. You can retry safely."
   },
   "status": {
     "on_time": "On time",
@@ -56,9 +63,136 @@
     "overdue": "Overdue",
     "refunded": "Refunded"
   },
+  "map": {
+    "liveBuses": "{{count}} live buses",
+    "clustered": "Clustered",
+    "nextStop": "Next stop",
+    "eta": "ETA",
+    "lastSeen": "Last seen",
+    "unavailableTitle": "Interactive map unavailable in this browser context",
+    "unavailableBody": "Live GPS telemetry continues streaming ({{count}} active buses)."
+  },
+  "home": {
+    "nav": {
+      "howItWorks": "How it works",
+      "workspaces": "Workspaces",
+      "pricing": "Pricing"
+    },
+    "hero": {
+      "badge": "Live school transport across Lagos & Abuja",
+      "titlePrefix": "Know where the school bus is,",
+      "titleHighlight": "before it reaches your gate.",
+      "subtitle": "Drivers broadcast straight from their phones—no vehicle hardware required. Parents get calm, accurate arrival alerts, while schools manage routes, boarding, and safety from one place.",
+      "ctaSchool": "School Portal",
+      "ctaParent": "Parent Live View",
+      "ctaRole": "Choose another role",
+      "bulletHardware": "Zero hardware installation",
+      "bulletBoarding": "Verified boarding & pickup pass",
+      "bulletLowData": "Works on 3G Android phones"
+    },
+    "dispatch": {
+      "nextStop": "Next stop",
+      "arrivalEta": "Arrival ETA",
+      "signal": "Signal",
+      "driver": "Driver",
+      "openParentTrack": "Open Parent Track →"
+    },
+    "how": {
+      "eyebrow": "How it works",
+      "heading": "Calm mornings for parents. Full visibility for schools.",
+      "step1Title": "1. Driver taps Start Trip",
+      "step1Body": "No trackers bolted into buses. The driver or attendant uses their Android phone to broadcast location and tick students on and off at each stop.",
+      "step2Title": "2. Parents see live ETA & alerts",
+      "step2Body": "Parents see where the bus is within two seconds, get notified when it approaches their stop, and authorize pickup persons with expiring QR passes.",
+      "step3Title": "3. Front desk stops fielding calls",
+      "step3Body": "Transport heads watch every active bus on one screen, spot delays or silent GPS early, replay past trips, and export termly attendance logs."
+    },
+    "portals": {
+      "eyebrow": "Built for Schools & Families",
+      "heading": "Two tailored experiences, synced in real time",
+      "subtitle": "Open the school transport dashboard or preview the parent mobile experience.",
+      "signInBtn": "Sign in to your account",
+      "schoolBadge": "For Schools",
+      "schoolTitle": "School Dashboard",
+      "schoolBody": "Manage buses, routes, drivers, student rosters, live trips, attendance, and parent announcements from one calm control view.",
+      "schoolOpen": "Open School Portal",
+      "schoolViewer": "Read-only view",
+      "parentBadge": "For Parents",
+      "parentTitle": "Parent App",
+      "parentBody": "Mobile-first live bus tracking, arrival countdowns, boarding alerts, absence reporting, and verified pickup passes.",
+      "parentOpen": "Open Parent App"
+    },
+    "pricing": {
+      "eyebrow": "Pricing",
+      "heading": "Simple per-bus plans, or parent pass-through",
+      "pilotPrefix": "Start with a 30-day pilot using code",
+      "popular": "Popular",
+      "perBusMonth": "/ bus / month",
+      "billed": "Billed {{cycles}}",
+      "getStarted": "Get started",
+      "passThroughTitle": "Parent Pass-Through Option:",
+      "passThroughBody": "{{monthly}}/student/month ({{termly}} per term) with {{share}}% retained by the school."
+    },
+    "footer": {
+      "schoolPortal": "School Portal",
+      "parentApp": "Parent App",
+      "signIn": "Sign in",
+      "systemStatus": "System status"
+    }
+  },
+  "auth": {
+    "backHome": "Back to home",
+    "signInTitle": "Sign in with phone",
+    "signInSubtitle": "Enter your registered school or parent phone number to receive a 6-digit code.",
+    "phoneLabel": "Phone number",
+    "continueOtp": "Continue with OTP",
+    "switchTitle": "Switch Workspace Access",
+    "switchSubtitle": "Select an account to open BusRide with that role's permissions.",
+    "otpTitle": "Enter verification code",
+    "otpSubtitle": "Enter the 6-digit code sent to your phone to access your BusRide workspace.",
+    "otpLabel": "One-time code",
+    "verifyContinue": "Verify & continue",
+    "backSignIn": "Back to sign in"
+  },
+  "schoolOverview": {
+    "surfaceLabel": "Lekki Heights · School Portal",
+    "title": "Morning Transport Overview",
+    "subtitle": "Live bus status, active routes, and student boarding counts for today.",
+    "activeBuses": "Active Buses",
+    "fleetAssigned": "Fleet Assigned",
+    "registeredRiders": "Registered Riders",
+    "onTimeRate": "On-Time Rate",
+    "todaysTrips": "Today's Active Trips",
+    "updated5s": "Updated every 5 seconds"
+  },
+  "parentHome": {
+    "morningPickup": "Morning Pickup",
+    "nextStop": "Next stop",
+    "arrivingIn": "Arriving in",
+    "updated": "Updated",
+    "todaysUpdates": "Today's Updates",
+    "update1Label": "Trip started:",
+    "update1Body": "Driver departed the depot on schedule.",
+    "update2Label": "Pickup pass ready:",
+    "update2Body": "Use your 4-digit code at afternoon drop-off."
+  },
+  "platformOverview": {
+    "surfaceLabel": "BusRide · Platform Console",
+    "commandCenter": "Command Center",
+    "title": "Platform Command Center",
+    "subtitle": "Cross-school fleet telemetry, tenant status, and recent security activity.",
+    "schools": "Schools",
+    "activeLiveTrips": "Active Live Trips",
+    "auditEvents": "Audit Events",
+    "ingestHealth": "Ingest Health",
+    "recentAudit": "Recent Audit Activity",
+    "immutableTrail": "Immutable action trail"
+  },
   "nav": {
     "school": {
       "overview": "Overview",
+      "switchAccess": "Switch access",
+      "home": "BusRide Home",
       "live": "Live monitor",
       "buses": "Buses",
       "staff": "Drivers & attendants",
@@ -75,13 +209,18 @@
     },
     "parent": {
       "home": "Home",
-      "track": "Live bus",
+      "track": "Live",
+      "access": "Access",
       "history": "Trips",
       "alerts": "Alerts",
+      "portal": "Portal",
       "more": "More"
     },
     "platform": {
       "overview": "Overview",
+      "commandCenter": "Command Center",
+      "switchAccess": "Switch access",
+      "home": "BusRide Home",
       "liveMap": "Live map",
       "incidents": "Incidents",
       "schools": "Schools",
@@ -99,10 +238,13 @@
   },
   "devPanel": {
     "title": "Access & Controls",
+    "accessLabel": "Access",
     "roleSwitcher": "Workspace Access / Role",
     "stateForcer": "Screen State",
     "simulator": "Live Fleet Feed",
     "resetMocks": "Reset Data",
+    "restoreFleet": "Restore normal fleet",
+    "themeLabel": "Theme",
     "triggerDelay": "Delay a bus",
     "triggerSilent": "Bus silent",
     "triggerStale": "Stale GPS (>2m)",
