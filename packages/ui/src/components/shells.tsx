@@ -28,15 +28,34 @@ const ThemeContext = createContext<{
   setTheme: () => {},
 });
 
+const THEME_STORAGE_KEY = "busride_theme";
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<ThemeMode>("light");
+  const [theme, setThemeState] = useState<ThemeMode>("light");
 
   useEffect(() => {
-    const root = document.documentElement;
-    root.classList.toggle("dark", theme === "dark");
-  }, [theme]);
+    try {
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === "dark" || saved === "light") {
+        setThemeState(saved);
+        document.documentElement.classList.toggle("dark", saved === "dark");
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
-  const toggleTheme = () => setTheme((prev) => (prev === "light" ? "dark" : "light"));
+  const setTheme = (next: ThemeMode) => {
+    setThemeState(next);
+    document.documentElement.classList.toggle("dark", next === "dark");
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const toggleTheme = () => setTheme(theme === "light" ? "dark" : "light");
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme, setTheme }}>
@@ -217,7 +236,7 @@ export function AdminShell({
                 className="bg-transparent text-xs font-medium text-foreground focus:outline-none"
               >
                 {SUPPORTED_LOCALES.map((loc) => (
-                  <option key={loc.code} value={loc.code}>
+                  <option key={loc.code} value={loc.code} className="bg-surface text-foreground">
                     {loc.label}
                   </option>
                 ))}
@@ -294,7 +313,7 @@ export function ParentShell({
                 className="bg-transparent text-xs font-medium text-foreground focus:outline-none"
               >
                 {SUPPORTED_LOCALES.map((loc) => (
-                  <option key={loc.code} value={loc.code}>
+                  <option key={loc.code} value={loc.code} className="bg-surface text-foreground">
                     {loc.label}
                   </option>
                 ))}

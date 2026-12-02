@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Globe, KeyRound, ShieldCheck } from "lucide-react";
+import { ArrowRight, Globe, KeyRound, Moon, ShieldCheck, Sun } from "lucide-react";
 import { SUPPORTED_LOCALES, useTranslation } from "@busride/i18n";
 import {
   Badge,
@@ -19,11 +19,13 @@ import {
   getHomeRouteForRole,
   toast,
   useAuth,
+  useTheme,
 } from "@busride/ui";
 
 export default function LoginPage() {
   const router = useRouter();
   const { demoUsers, switchUser, user } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const { t, i18n } = useTranslation();
   const [phone, setPhone] = useState("+234 803 000 1234");
   const [selectedUserId, setSelectedUserId] = useState("");
@@ -54,12 +56,20 @@ export default function LoginPage() {
                 className="bg-transparent text-xs font-medium text-foreground focus:outline-none"
               >
                 {SUPPORTED_LOCALES.map((loc) => (
-                  <option key={loc.code} value={loc.code}>
+                  <option key={loc.code} value={loc.code} className="bg-surface text-foreground">
                     {loc.label}
                   </option>
                 ))}
               </select>
             </div>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={toggleTheme}
+              aria-label="Toggle color theme"
+            >
+              {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+            </Button>
             <Button variant="ghost" size="sm" asChild>
               <Link href="/">{t("auth.backHome")}</Link>
             </Button>

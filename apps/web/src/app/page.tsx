@@ -11,9 +11,11 @@ import {
   Clock,
   Globe,
   MapPin,
+  Moon,
   Navigation,
   PhoneOff,
   Smartphone,
+  Sun,
   Users,
 } from "lucide-react";
 import {
@@ -36,11 +38,13 @@ import {
   getHomeRouteForRole,
   toast,
   useAuth,
+  useTheme,
 } from "@busride/ui";
 
 export default function HomePage() {
   const router = useRouter();
   const { demoUsers, switchUser } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const { data: liveRes } = useLiveBuses();
   const { data: pricingRes } = usePricing();
   const { t, i18n } = useTranslation();
@@ -69,9 +73,9 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-foreground">
+    <div className="min-h-screen bg-background text-foreground transition-colors">
       {/* Navigation */}
-      <header className="sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link href="/" className="focus:outline-none">
             <BusRideLogo />
@@ -90,7 +94,7 @@ export default function HomePage() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1.5 rounded-lg border border-border bg-white px-2 py-1.5">
+            <div className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2 py-1.5">
               <Globe className="h-3.5 w-3.5 text-muted-foreground" />
               <select
                 aria-label={t("common.language")}
@@ -99,12 +103,21 @@ export default function HomePage() {
                 className="bg-transparent text-xs font-medium text-foreground focus:outline-none"
               >
                 {SUPPORTED_LOCALES.map((loc) => (
-                  <option key={loc.code} value={loc.code}>
+                  <option key={loc.code} value={loc.code} className="bg-surface text-foreground">
                     {loc.label}
                   </option>
                 ))}
               </select>
             </div>
+
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={toggleTheme}
+              aria-label="Toggle color theme"
+            >
+              {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+            </Button>
 
             <Button variant="ghost" size="sm" className="hidden sm:inline-flex" asChild>
               <Link href="/login">{t("common.switchAccess")}</Link>
@@ -117,7 +130,7 @@ export default function HomePage() {
       </header>
 
       {/* Hero */}
-      <section className="relative overflow-hidden border-b border-border bg-gradient-to-b from-[#FFFBF7] to-white">
+      <section className="relative overflow-hidden border-b border-border bg-gradient-to-b from-surface-subtle to-background">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:py-24">
           <div className="space-y-6 lg:col-span-7">
             <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary-soft px-3.5 py-1 text-xs font-semibold text-accent-foreground">
@@ -169,10 +182,10 @@ export default function HomePage() {
 
           {/* Live Dispatch Card */}
           <div className="lg:col-span-5">
-            <div className="rounded-3xl border border-border bg-white p-5 shadow-elevated">
+            <div className="rounded-3xl border border-border bg-surface p-5 shadow-elevated">
               <div className="flex items-center justify-between border-b border-border pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-white shadow-sm">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
                     <Bus className="h-5 w-5" />
                   </div>
                   <div>
@@ -189,7 +202,7 @@ export default function HomePage() {
                 <StatusPill status={featuredBus?.status ?? "on_time"} />
               </div>
 
-              <div className="mt-4 grid grid-cols-3 gap-3 rounded-2xl bg-[#FFFBF7] p-3.5">
+              <div className="mt-4 grid grid-cols-3 gap-3 rounded-2xl bg-surface-subtle p-3.5">
                 <div>
                   <p className="text-[11px] font-medium text-muted-foreground">
                     {t("home.dispatch.nextStop")}
@@ -230,8 +243,8 @@ export default function HomePage() {
                             passed
                               ? "bg-status-ontime text-white"
                               : current
-                                ? "bg-primary text-white ring-4 ring-primary/15"
-                                : "border border-border bg-white text-muted-foreground"
+                                ? "bg-primary text-primary-foreground ring-4 ring-primary/15"
+                                : "border border-border bg-surface text-muted-foreground"
                           }`}
                         >
                           {passed ? <Check className="h-3.5 w-3.5" /> : idx + 1}
@@ -286,7 +299,7 @@ export default function HomePage() {
         </div>
 
         <div className="mt-10 grid gap-6 md:grid-cols-3">
-          <div className="rounded-2xl border border-border bg-white p-6 transition hover:border-primary/40">
+          <div className="rounded-2xl border border-border bg-surface p-6 transition hover:border-primary/40">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-soft text-primary">
               <MapPin className="h-5 w-5" />
             </div>
@@ -298,7 +311,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border bg-white p-6 transition hover:border-primary/40">
+          <div className="rounded-2xl border border-border bg-surface p-6 transition hover:border-primary/40">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-soft text-primary">
               <BellRing className="h-5 w-5" />
             </div>
@@ -310,7 +323,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border bg-white p-6 transition hover:border-primary/40">
+          <div className="rounded-2xl border border-border bg-surface p-6 transition hover:border-primary/40">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-soft text-primary">
               <PhoneOff className="h-5 w-5" />
             </div>
@@ -325,7 +338,7 @@ export default function HomePage() {
       </section>
 
       {/* Customer Portals */}
-      <section id="workspaces" className="border-y border-border bg-[#FFFBF7]">
+      <section id="workspaces" className="border-y border-border bg-surface-subtle">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-xl space-y-2">
@@ -343,7 +356,7 @@ export default function HomePage() {
           </div>
 
           <div className="mt-8 grid gap-6 md:grid-cols-2">
-            <div className="flex flex-col justify-between rounded-2xl border border-border bg-white p-7 shadow-soft">
+            <div className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-7 shadow-soft">
               <div>
                 <div className="flex items-center justify-between">
                   <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary-soft text-primary">
@@ -376,7 +389,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-2xl border border-border bg-white p-7 shadow-soft">
+            <div className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-7 shadow-soft">
               <div>
                 <div className="flex items-center justify-between">
                   <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary-soft text-primary">
@@ -429,15 +442,15 @@ export default function HomePage() {
                 key={plan.id}
                 className={`flex flex-col justify-between rounded-2xl border p-6 ${
                   highlighted
-                    ? "border-primary bg-white shadow-elevated ring-1 ring-primary/20"
-                    : "border-border bg-white shadow-soft"
+                    ? "border-primary bg-surface shadow-elevated ring-1 ring-primary/20"
+                    : "border-border bg-surface shadow-soft"
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between">
                     <h3 className="text-lg font-bold text-foreground">{plan.name}</h3>
                     {highlighted && (
-                      <span className="rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-bold text-white">
+                      <span className="rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-bold text-primary-foreground">
                         {t("home.pricing.popular")}
                       </span>
                     )}
@@ -471,7 +484,7 @@ export default function HomePage() {
         </div>
 
         {passThrough && (
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-[#FFFBF7] px-6 py-4 text-sm">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface-subtle px-6 py-4 text-sm">
             <div>
               <span className="font-bold text-foreground">
                 {t("home.pricing.passThroughTitle")}{" "}
@@ -490,7 +503,7 @@ export default function HomePage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-border bg-white">
+      <footer className="border-t border-border bg-surface">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-xs text-muted-foreground sm:px-6">
           <BusRideLogo />
           <div className="flex flex-wrap items-center gap-5">
