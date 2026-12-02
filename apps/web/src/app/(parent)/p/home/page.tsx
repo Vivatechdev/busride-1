@@ -1,17 +1,30 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { Bell, Bus, Clock, Home, MapPin, Navigation, Settings } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import {
+  Bell,
+  Bus,
+  Check,
+  CheckCircle2,
+  Clock,
+  Home,
+  MapPin,
+  Navigation,
+  Settings,
+} from "lucide-react";
 import { subscribeLiveFleetStream, useLiveBuses, type LiveBusPosition } from "@busride/api-client";
 import { formatMinutesAgo, useTranslation } from "@busride/i18n";
 import {
+  Badge,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
   LiveMap,
+  LoadingState,
   ParentShell,
   RouteGuard,
   ScreenStateBoundary,
@@ -19,7 +32,9 @@ import {
   type NavItem,
 } from "@busride/ui";
 
-export default function ParentHomePage() {
+function ParentHomeContent() {
+  const searchParams = useSearchParams();
+  const activeTab = searchParams.get("tab") ?? "home";
   const { t } = useTranslation();
   const { data: liveRes, isLoading, isError, refetch } = useLiveBuses();
   const [streamBuses, setStreamBuses] = useState<LiveBusPosition[]>([]);
@@ -36,11 +51,28 @@ export default function ParentHomePage() {
   const freshness = childBus ? formatMinutesAgo(childBus.lastPingAt) : null;
 
   const parentNav: NavItem[] = [
-    { href: "/p/home", label: t("nav.parent.home"), icon: Home, active: true },
-    { href: "/p/home#map", label: t("nav.parent.track"), icon: MapPin },
+    { href: "/p/home", label: t("nav.parent.home"), icon: Home, active: activeTab === "home" },
+    { href: "/p/home?tab=live", label: t("nav.parent.track"), icon: MapPin, active: activeTab === "live" },
     { href: "/login", label: t("nav.parent.access"), icon: Clock },
-    { href: "/p/home#alerts", label: t("nav.parent.alerts"), icon: Bell },
+    { href: "/p/home?tab=alerts", label: t("nav.parent.alerts"), icon: Bell, active: activeTab === "alerts" },
     { href: "/", label: t("nav.parent.portal"), icon: Settings },
+  ];
+
+  const sampleAlerts = [
+    {
+      id: "alrt-1",
+      title: t("parentHome.update1Label"),
+      body: t("parentHome.update1Body"),
+      time: "07:05",
+      unread: true,
+    },
+    {
+      id: "alrt-2",
+      title: t("parentHome.update2Label"),
+      body: t("parentHome.update2Body"),
+      time: "07:12",
+      unread: false,
+    },
   ];
 
   return (
@@ -63,73 +95,147 @@ export default function ParentHomePage() {
           isError={isError}
           onRetry={() => void refetch()}
         >
-          <div className="grid gap-6 lg:grid-cols-12">
-            <div className="space-y-4 lg:col-span-5">
-              <Card>
+          {activeTab === "live" ? (
+            <div className="grid gap-6 lg:grid-cols-12">
+              <div className="lg:col-span-8">
+                <LiveMap buses={childBus ? [childBus] : []} heightClass="h-[420px] lg:h-[520px]" />
+              </div>
+              <Card className="lg:col-span-4">
                 <CardHeader>
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
-                        <Bus className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <CardTitle className="text-base">
-                          {childBus?.busLabel ?? "Bus 01"} · {t("parentHome.morningPickup")}
-                        </CardTitle>
-                        <CardDescription>
-                          {childBus?.routeName ?? "Admiralty Way Express"}
-                        </CardDescription>
-                      </div>
-                    </div>
+                    <CardTitle className="text-base">
+                      {childBus?.busLabel ?? "Bus 01"}
+                    </CardTitle>
                     <StatusPill status={childBus?.status ?? "on_time"} />
                   </div>
+                  <CardDescription>{childBus?.routeName ?? "Admiralty Way Express"}</CardDescription>
                 </CardHeader>
-                <CardContent className="grid grid-cols-3 gap-2 border-t border-border pt-3 text-xs">
-                  <div>
-                    <span className="text-muted-foreground">{t("parentHome.nextStop")}</span>
-                    <p className="truncate font-semibold text-foreground">
-                      {childBus?.nextStopName ?? "Chevron Stop 3"}
-                    </p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">{t("parentHome.arrivingIn")}</span>
-                    <p className="font-mono text-sm font-extrabold text-primary">
-                      {childBus ? `${childBus.etaMinutes} min` : "—"}
-                    </p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">{t("parentHome.updated")}</span>
-                    <p className="flex items-center gap-1 font-semibold text-foreground">
-                      <Navigation className="h-3 w-3 text-primary" />
-                      {freshness?.label ?? t("common.justNow")}
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card id="alerts">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm">{t("parentHome.todaysUpdates")}</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2 text-xs text-muted-foreground">
-                  <div className="rounded-xl bg-surface-subtle p-3">
-                    <strong className="text-foreground">{t("parentHome.update1Label")}</strong>{" "}
-                    {t("parentHome.update1Body")}
-                  </div>
-                  <div className="rounded-xl bg-surface-subtle p-3">
-                    <strong className="text-foreground">{t("parentHome.update2Label")}</strong>{" "}
-                    {t("parentHome.update2Body")}
-                  </div>
+                <CardContent className="space-y-3">
+                  {(childBus?.stops ?? []).slice(0, 6).map((stop, idx) => (
+                    <div key={stop.id} className="flex items-center justify-between text-xs">
+                      <span className="flex items-center gap-2 font-medium text-foreground">
+                        <span
+                          className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${
+                            idx === 0
+                              ? "bg-status-ontime text-white"
+                              : idx === 1
+                                ? "bg-primary text-white"
+                                : "border border-border text-muted-foreground"
+                          }`}
+                        >
+                          {idx === 0 ? <Check className="h-3 w-3" /> : idx + 1}
+                        </span>
+                        {stop.name}
+                      </span>
+                      <span className="font-mono text-muted-foreground">{stop.scheduledTime}</span>
+                    </div>
+                  ))}
                 </CardContent>
               </Card>
             </div>
-
-            <div id="map" className="lg:col-span-7">
-              <LiveMap buses={childBus ? [childBus] : []} heightClass="h-[300px] lg:h-[440px]" />
+          ) : activeTab === "alerts" ? (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h1 className="text-xl font-extrabold text-foreground">
+                  {t("parentHome.todaysUpdates")}
+                </h1>
+                <Badge variant="soft">{sampleAlerts.length}</Badge>
+              </div>
+              <div className="grid gap-3 md:grid-cols-2">
+                {sampleAlerts.map((alert) => (
+                  <Card key={alert.id}>
+                    <CardContent className="flex items-start gap-3 p-4">
+                      <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                        <CheckCircle2 className="h-4 w-4" />
+                      </div>
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-sm font-bold text-foreground">{alert.title}</p>
+                          <span className="font-mono text-[11px] text-muted-foreground">
+                            {alert.time}
+                          </span>
+                        </div>
+                        <p className="text-xs text-muted-foreground">{alert.body}</p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="grid gap-6 lg:grid-cols-12">
+              <div className="space-y-4 lg:col-span-5">
+                <Card>
+                  <CardHeader>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
+                          <Bus className="h-5 w-5" />
+                        </div>
+                        <div>
+                          <CardTitle className="text-base">
+                            {childBus?.busLabel ?? "Bus 01"} · {t("parentHome.morningPickup")}
+                          </CardTitle>
+                          <CardDescription>
+                            {childBus?.routeName ?? "Admiralty Way Express"}
+                          </CardDescription>
+                        </div>
+                      </div>
+                      <StatusPill status={childBus?.status ?? "on_time"} />
+                    </div>
+                  </CardHeader>
+                  <CardContent className="grid grid-cols-3 gap-2 border-t border-border pt-3 text-xs">
+                    <div>
+                      <span className="text-muted-foreground">{t("parentHome.nextStop")}</span>
+                      <p className="truncate font-semibold text-foreground">
+                        {childBus?.nextStopName ?? "Chevron Stop 3"}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">{t("parentHome.arrivingIn")}</span>
+                      <p className="font-mono text-sm font-extrabold text-primary">
+                        {childBus ? `${childBus.etaMinutes} min` : "—"}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">{t("parentHome.updated")}</span>
+                      <p className="flex items-center gap-1 font-semibold text-foreground">
+                        <Navigation className="h-3 w-3 text-primary" />
+                        {freshness?.label ?? t("common.justNow")}
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card id="alerts">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm">{t("parentHome.todaysUpdates")}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-2 text-xs text-muted-foreground">
+                    {sampleAlerts.map((alert) => (
+                      <div key={alert.id} className="rounded-xl bg-surface-subtle p-3">
+                        <strong className="text-foreground">{alert.title}</strong> {alert.body}
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+              </div>
+
+              <div id="map" className="lg:col-span-7">
+                <LiveMap buses={childBus ? [childBus] : []} heightClass="h-[300px] lg:h-[440px]" />
+              </div>
+            </div>
+          )}
         </ScreenStateBoundary>
       </RouteGuard>
     </ParentShell>
+  );
+}
+
+export default function ParentHomePage() {
+  return (
+    <Suspense fallback={<LoadingState rows={4} />}>
+      <ParentHomeContent />
+    </Suspense>
   );
 }

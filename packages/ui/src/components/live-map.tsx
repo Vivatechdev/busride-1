@@ -246,6 +246,13 @@ export function LiveMap({
       }
 
       // Individual rotated bus markers
+      if (selectedBus) {
+        map.easeTo({
+          center: [selectedBus.lng, selectedBus.lat],
+          duration: 450,
+        });
+      }
+
       const activeIds = new Set(buses.map((b) => b.tripId));
       markersRef.current.forEach((marker, id) => {
         if (!activeIds.has(id)) {
@@ -312,10 +319,15 @@ export function LiveMap({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-2xl border border-border bg-surface shadow-soft",
+        "relative overflow-hidden rounded-2xl border border-border bg-surface-subtle shadow-soft",
         heightClass,
         className,
       )}
+      style={{
+        backgroundImage:
+          "radial-gradient(hsl(var(--border)) 1px, transparent 1px)",
+        backgroundSize: "20px 20px",
+      }}
     >
       {mapError ? (
         <div className="flex h-full flex-col items-center justify-center gap-2 bg-surface-subtle p-6 text-center">
