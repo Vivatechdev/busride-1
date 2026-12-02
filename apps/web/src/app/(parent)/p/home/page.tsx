@@ -62,68 +62,70 @@ export default function ParentHomePage() {
           isError={isError}
           onRetry={() => void refetch()}
         >
-          <div className="space-y-4">
-            <Card>
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white">
-                      <Bus className="h-5 w-5" />
+          <div className="grid gap-6 lg:grid-cols-12">
+            <div className="space-y-4 lg:col-span-5">
+              <Card>
+                <CardHeader>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
+                        <Bus className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <CardTitle className="text-base">
+                          {childBus?.busLabel ?? "Bus 01"} · Morning Pickup
+                        </CardTitle>
+                        <CardDescription>
+                          {childBus?.routeName ?? "Admiralty Way Express"}
+                        </CardDescription>
+                      </div>
                     </div>
-                    <div>
-                      <CardTitle className="text-base">
-                        {childBus?.busLabel ?? "Bus 01"} · Morning Pickup
-                      </CardTitle>
-                      <CardDescription>
-                        {childBus?.routeName ?? "Admiralty Way Express"}
-                      </CardDescription>
-                    </div>
+                    <StatusPill status={childBus?.status ?? "on_time"} />
                   </div>
-                  <StatusPill status={childBus?.status ?? "on_time"} />
-                </div>
-              </CardHeader>
-              <CardContent className="grid grid-cols-3 gap-2 border-t border-border pt-3 text-xs">
-                <div>
-                  <span className="text-muted-foreground">Next stop</span>
-                  <p className="truncate font-semibold text-foreground">
-                    {childBus?.nextStopName ?? "Chevron Stop 3"}
-                  </p>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">Arriving in</span>
-                  <p className="font-mono text-sm font-extrabold text-primary">
-                    {childBus ? `${childBus.etaMinutes} min` : "—"}
-                  </p>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">Updated</span>
-                  <p className="flex items-center gap-1 font-semibold text-foreground">
-                    <Navigation className="h-3 w-3 text-primary" />
-                    {freshness?.label ?? "Just now"}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
+                </CardHeader>
+                <CardContent className="grid grid-cols-3 gap-2 border-t border-border pt-3 text-xs">
+                  <div>
+                    <span className="text-muted-foreground">Next stop</span>
+                    <p className="truncate font-semibold text-foreground">
+                      {childBus?.nextStopName ?? "Chevron Stop 3"}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground">Arriving in</span>
+                    <p className="font-mono text-sm font-extrabold text-primary">
+                      {childBus ? `${childBus.etaMinutes} min` : "—"}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground">Updated</span>
+                    <p className="flex items-center gap-1 font-semibold text-foreground">
+                      <Navigation className="h-3 w-3 text-primary" />
+                      {freshness?.label ?? "Just now"}
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
 
-            <div id="map">
-              <LiveMap buses={childBus ? [childBus] : []} heightClass="h-[280px]" />
+              <Card id="alerts">
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-sm">Today&apos;s Updates</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2 text-xs text-muted-foreground">
+                  <div className="rounded-xl bg-surface-subtle p-3">
+                    <strong className="text-foreground">Trip started:</strong> Driver departed the
+                    depot on schedule.
+                  </div>
+                  <div className="rounded-xl bg-surface-subtle p-3">
+                    <strong className="text-foreground">Pickup pass ready:</strong> Use your 4-digit
+                    code at afternoon drop-off.
+                  </div>
+                </CardContent>
+              </Card>
             </div>
 
-            <Card id="alerts">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm">Today&apos;s Updates</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2 text-xs text-muted-foreground">
-                <div className="rounded-xl bg-surface-subtle p-3">
-                  <strong className="text-foreground">Trip started:</strong> Driver departed the
-                  depot on schedule.
-                </div>
-                <div className="rounded-xl bg-surface-subtle p-3">
-                  <strong className="text-foreground">Pickup pass ready:</strong> Use your 4-digit
-                  code at afternoon drop-off.
-                </div>
-              </CardContent>
-            </Card>
+            <div id="map" className="lg:col-span-7">
+              <LiveMap buses={childBus ? [childBus] : []} heightClass="h-[300px] lg:h-[440px]" />
+            </div>
           </div>
         </ScreenStateBoundary>
       </RouteGuard>

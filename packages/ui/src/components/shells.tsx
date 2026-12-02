@@ -264,26 +264,45 @@ export function ParentShell({
           ? ({ "--school-brand-hsl": schoolBrandHsl } as React.CSSProperties)
           : undefined
       }
-      className="mx-auto flex min-h-screen max-w-md flex-col border-x border-border bg-background text-foreground shadow-soft"
+      className="flex min-h-screen w-full flex-col bg-background text-foreground"
     >
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-surface/95 px-4 backdrop-blur">
-        <BusRideLogo subtitle={schoolName} />
-        <Button
-          variant="ghost"
-          size="icon"
-          className="min-h-[44px] min-w-[44px]"
-          onClick={toggleTheme}
-          aria-label="Toggle color theme"
-        >
-          {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-        </Button>
+      <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
+        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 md:px-6">
+          <BusRideLogo subtitle={schoolName} />
+
+          {/* Desktop & tablet horizontal navigation */}
+          <nav aria-label="Parent navigation" className="hidden items-center gap-1 md:flex">
+            {navItems.map((item) => {
+              const cls = cn(
+                "flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition",
+                item.active
+                  ? "bg-primary-soft text-primary"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              );
+              return <React.Fragment key={`desk-${item.href}`}>{renderLink(item, cls)}</React.Fragment>;
+            })}
+          </nav>
+
+          <Button
+            variant="ghost"
+            size="icon"
+            className="min-h-[44px] min-w-[44px]"
+            onClick={toggleTheme}
+            aria-label="Toggle color theme"
+          >
+            {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+          </Button>
+        </div>
       </header>
 
-      <main className="flex-1 p-4 pb-24">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 pb-24 md:px-6 md:py-8 md:pb-10">
+        {children}
+      </main>
 
+      {/* Mobile-only bottom navigation */}
       <nav
-        aria-label="Parent navigation"
-        className="fixed bottom-0 left-1/2 z-40 grid w-full max-w-md -translate-x-1/2 grid-cols-5 border-t border-border bg-surface/95 px-1 py-1 backdrop-blur"
+        aria-label="Parent mobile navigation"
+        className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-border bg-surface/95 px-1 py-1 backdrop-blur md:hidden"
       >
         {navItems.map((item) => {
           const cls = cn(
@@ -292,7 +311,7 @@ export function ParentShell({
               ? "bg-primary-soft text-primary"
               : "text-muted-foreground hover:text-foreground",
           );
-          return <React.Fragment key={item.href}>{renderLink(item, cls)}</React.Fragment>;
+          return <React.Fragment key={`mob-${item.href}`}>{renderLink(item, cls)}</React.Fragment>;
         })}
       </nav>
     </div>
