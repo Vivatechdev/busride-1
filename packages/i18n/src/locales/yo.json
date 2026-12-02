@@ -1,0 +1,22 @@
+{
+  "app": {
+    "name": "BusRide",
+    "tagline": "Ìtọ́pinpin ọkọ̀ ilé-ìwé lọ́wọ́lọ́wọ́"
+  },
+  "common": {
+    "loading": "Ó ń gbé e wá…",
+    "retry": "Gbìyànjú lẹ́ẹ̀kan sí i",
+    "save": "Fipamọ́",
+    "cancel": "Fagilé",
+    "confirm": "Jẹ́rìí sí i",
+    "signIn": "Wọlé",
+    "signOut": "Jáde"
+  },
+  "status": {
+    "on_time": "Lákòókò",
+    "delayed": "Ó pẹ́ díẹ̀",
+    "silent": "Kò sí ìkànnì",
+    "stale": "Ààyè àtijọ́",
+    "completed": "Ìrìn ti parí"
+  }
+}

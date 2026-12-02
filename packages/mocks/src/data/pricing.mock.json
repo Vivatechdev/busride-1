@@ -1,0 +1,44 @@
+{
+  "currency": "NGN",
+  "sampleNotice": "Development pricing configuration",
+  "plans": [
+    {
+      "id": "starter",
+      "name": "Starter",
+      "busRangeLabel": "1–3 buses",
+      "minBuses": 1,
+      "maxBuses": 3,
+      "pricePerBusMonth": 10000,
+      "billingCycles": ["termly", "annual"]
+    },
+    {
+      "id": "growth",
+      "name": "Growth",
+      "busRangeLabel": "4–10 buses",
+      "minBuses": 4,
+      "maxBuses": 10,
+      "pricePerBusMonth": 8000,
+      "billingCycles": ["termly", "annual"]
+    },
+    {
+      "id": "enterprise",
+      "name": "Enterprise",
+      "busRangeLabel": "11+ buses",
+      "minBuses": 11,
+      "maxBuses": null,
+      "pricePerBusMonth": 6000,
+      "billingCycles": ["termly", "annual"]
+    }
+  ],
+  "parentPassThrough": {
+    "pricePerStudentMonth": 500,
+    "pricePerStudentTerm": 1500,
+    "schoolSharePercent": 20
+  },
+  "coupon": {
+    "code": "WELCOME30",
+    "description": "30 days free pilot trial",
+    "freeDays": 30
+  },
+  "supportedInvoiceStatuses": ["paid", "pending", "overdue", "refunded"]
+}

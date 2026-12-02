@@ -1,0 +1,22 @@
+{
+  "app": {
+    "name": "BusRide",
+    "tagline": "Bibiyar bas din makaranta kai tsaye"
+  },
+  "common": {
+    "loading": "Ana loda bayanai…",
+    "retry": "Sake gwadawa",
+    "save": "Ajiye",
+    "cancel": "Soke",
+    "confirm": "Tabbatar",
+    "signIn": "Shiga",
+    "signOut": "Fita"
+  },
+  "status": {
+    "on_time": "Akan lokaci",
+    "delayed": "An samu jinkiri",
+    "silent": "Babu sigina",
+    "stale": "Tsohon wuri",
+    "completed": "An kammala"
+  }
+}

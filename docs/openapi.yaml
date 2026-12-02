@@ -1,0 +1,226 @@
+openapi: 3.1.0
+info:
+  title: BusRide Platform API
+  version: 0.1.0-phase0
+  description: >
+    REST and SSE API contract for BusRide school bus live tracking.
+    Maintained alongside the mock layer (packages/mocks) so the real backend
+    can drop in behind NEXT_PUBLIC_USE_MOCKS=false without changing UI code.
+servers:
+  - url: http://localhost:3000
+    description: Phase 0 Mock API (MSW)
+  - url: http://localhost:4000
+    description: Future Real Backend
+
+components:
+  schemas:
+    PaginationMeta:
+      type: object
+      required: [page, pageSize, total]
+      properties:
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+    ApiError:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            fields:
+              type: object
+              additionalProperties: { type: string }
+
+paths:
+  /v1/auth/demo-users:
+    get:
+      summary: List demo accounts for role switching (dev/mock only)
+      responses:
+        "200":
+          description: List of user accounts
+
+  /v1/auth/login:
+    post:
+      summary: Authenticate user and return in-memory session token + permission list
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId: { type: string }
+                email: { type: string }
+      responses:
+        "200":
+          description: AuthSession envelope
+
+  /v1/roles:
+    get:
+      summary: List RBAC roles and permission strings
+      responses:
+        "200":
+          description: Role definitions
+
+  /v1/roles/{id}:
+    patch:
+      summary: Update permission list for a role (Super Admin role editor)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Updated role definition
+
+  /v1/pricing:
+    get:
+      summary: Read plan tiers, pass-through pricing, and sample coupon
+      responses:
+        "200":
+          description: PricingConfig object
+
+  /v1/schools:
+    get:
+      summary: Paginated list of schools
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: integer }
+        - name: pageSize
+          in: query
+          schema: { type: integer }
+        - name: sort
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Paginated schools
+
+  /v1/buses:
+    get:
+      summary: Paginated list of buses
+      responses:
+        "200":
+          description: Paginated buses
+
+  /v1/routes:
+    get:
+      summary: Paginated list of routes with ordered stops
+      responses:
+        "200":
+          description: Paginated routes
+
+  /v1/students:
+    get:
+      summary: Paginated list of students (supports up to 600+ rows)
+      responses:
+        "200":
+          description: Paginated students
+
+  /v1/guardians:
+    get:
+      summary: Paginated list of guardians
+      responses:
+        "200":
+          description: Paginated guardians
+
+  /v1/trips:
+    get:
+      summary: Paginated 90-day trip history
+      responses:
+        "200":
+          description: Paginated trips
+
+  /v1/trips/live:
+    get:
+      summary: Snapshot of currently active simulated trips
+      responses:
+        "200":
+          description: Array of LiveBusPosition
+
+  /v1/trips/live/stream:
+    get:
+      summary: Server-Sent Events stream of all active buses (every 5 seconds)
+      responses:
+        "200":
+          description: text/event-stream frames with { buses, emittedAt }
+
+  /v1/trips/{id}/stream:
+    get:
+      summary: Server-Sent Events stream for a single live trip
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: text/event-stream frames with LiveBusPosition
+
+  /v1/audit-logs:
+    get:
+      summary: Paginated immutable audit log entries
+      responses:
+        "200":
+          description: Paginated audit entries
+
+  /v1/audit/reveal:
+    post:
+      summary: Log a staff member revealing a masked PII field
+      responses:
+        "200":
+          description: Audit confirmation
+
+  /v1/incidents:
+    get:
+      summary: Paginated safety and operational incidents
+      responses:
+        "200":
+          description: Paginated incidents
+
+  /v1/tickets:
+    get:
+      summary: Paginated support tickets
+      responses:
+        "200":
+          description: Paginated tickets
+
+  /v1/invoices:
+    get:
+      summary: Paginated school invoices
+      responses:
+        "200":
+          description: Paginated invoices
+
+  /v1/notifications:
+    get:
+      summary: Paginated push/WhatsApp/SMS delivery logs
+      responses:
+        "200":
+          description: Paginated notification logs
+
+  /v1/simulator/trigger:
+    post:
+      summary: Trigger simulated edge case (delay, silent, stale, early_end, recover)
+      responses:
+        "200":
+          description: Updated live positions
+
+  /v1/simulator/reset:
+    post:
+      summary: Reset IndexedDB mock state and live simulator
+      responses:
+        "200":
+          description: Reset confirmation

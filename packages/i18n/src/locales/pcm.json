@@ -1,0 +1,24 @@
+{
+  "app": {
+    "name": "BusRide",
+    "tagline": "Track school bus live for Nigerian schools and parents"
+  },
+  "common": {
+    "loading": "E dey load…",
+    "retry": "Try am again",
+    "save": "Save am",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "reveal": "Show am",
+    "hide": "Hide am",
+    "signIn": "Enter inside",
+    "signOut": "Comot"
+  },
+  "status": {
+    "on_time": "E dey on time",
+    "delayed": "E don late small",
+    "silent": "No network",
+    "stale": "Old location",
+    "completed": "Trip don finish"
+  }
+}

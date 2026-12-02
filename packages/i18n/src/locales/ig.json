@@ -1,0 +1,22 @@
+{
+  "app": {
+    "name": "BusRide",
+    "tagline": "Nlebaanya bọọsụ ụlọ akwụkwọ ozugbo"
+  },
+  "common": {
+    "loading": "Ọ na-ebudata…",
+    "retry": "Nwaa ọzọ",
+    "save": "Chekwaa",
+    "cancel": "Kagbuo",
+    "confirm": "Kwenye",
+    "signIn": "Banye",
+    "signOut": "Pụọ"
+  },
+  "status": {
+    "on_time": "N'oge",
+    "delayed": "Ọ gbara oge",
+    "silent": "Enweghị akara",
+    "stale": "Ebe ochie",
+    "completed": "Emechara njem"
+  }
+}

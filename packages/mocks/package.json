@@ -1,0 +1,23 @@
+{
+  "name": "@busride/mocks",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./browser": "./src/browser.ts",
+    "./server": "./src/server.ts"
+  },
+  "dependencies": {
+    "@busride/api-client": "workspace:*",
+    "@faker-js/faker": "^9.3.0",
+    "msw": "^2.6.8"
+  },
+  "devDependencies": {
+    "@busride/config": "workspace:*",
+    "typescript": "^5.7.2"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

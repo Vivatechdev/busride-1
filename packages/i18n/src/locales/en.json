@@ -1,0 +1,111 @@
+{
+  "app": {
+    "name": "BusRide",
+    "tagline": "Live school bus tracking for Nigerian schools and parents",
+    "loggedActionHint": "This action is recorded in the audit log."
+  },
+  "common": {
+    "loading": "Loading data…",
+    "retry": "Try again",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "delete": "Delete",
+    "searchPlaceholder": "Search records…",
+    "exportCsv": "Export CSV",
+    "reveal": "Reveal",
+    "hide": "Hide",
+    "maskedHint": "Hidden for privacy. Reveal logs an audit event.",
+    "columns": "Columns",
+    "selected": "{{count}} selected",
+    "rowsPerPage": "Rows",
+    "pageOf": "Page {{page}} of {{totalPages}}",
+    "reasonLabel": "Reason (required)",
+    "reasonPlaceholder": "Explain why you are performing this action…",
+    "typeToConfirm": "Type {{phrase}} to confirm",
+    "unsavedWarning": "You have unsaved changes. Are you sure you want to leave?",
+    "backHome": "Back to dashboard",
+    "signOut": "Sign out",
+    "signIn": "Sign in",
+    "switchRole": "Switch role"
+  },
+  "states": {
+    "loadingTitle": "Fetching live records",
+    "loadingBody": "Please wait a moment while we load this view.",
+    "emptyTitle": "Nothing here yet",
+    "emptyBody": "No records matched your filters, or none have been created yet.",
+    "errorTitle": "Something went wrong",
+    "errorBody": "We could not load this screen right now. Check your connection or try again.",
+    "noPermissionTitle": "Access restricted",
+    "noPermissionBody": "Your current role does not have permission to view this screen.",
+    "maintenanceTitle": "Scheduled maintenance",
+    "maintenanceBody": "BusRide is undergoing quick maintenance. Live tracking will be right back."
+  },
+  "status": {
+    "on_time": "On time",
+    "delayed": "Delayed",
+    "silent": "Silent",
+    "stale": "Stale GPS",
+    "completed": "Completed",
+    "active": "Active",
+    "trial": "Trial",
+    "suspended": "Suspended",
+    "cancelled": "Cancelled",
+    "paid": "Paid",
+    "pending": "Pending",
+    "overdue": "Overdue",
+    "refunded": "Refunded"
+  },
+  "nav": {
+    "school": {
+      "overview": "Overview",
+      "live": "Live monitor",
+      "buses": "Buses",
+      "staff": "Drivers & attendants",
+      "routes": "Routes",
+      "students": "Students",
+      "trips": "Trip history",
+      "attendance": "Attendance",
+      "alerts": "Alerts & SOS",
+      "announcements": "Announcements",
+      "reports": "Reports",
+      "billing": "Billing",
+      "settings": "Settings",
+      "users": "Users & roles"
+    },
+    "parent": {
+      "home": "Home",
+      "track": "Live bus",
+      "history": "Trips",
+      "alerts": "Alerts",
+      "more": "More"
+    },
+    "platform": {
+      "overview": "Overview",
+      "liveMap": "Live map",
+      "incidents": "Incidents",
+      "schools": "Schools",
+      "users": "Users & roles",
+      "data": "Data manager",
+      "ops": "Live operations",
+      "notifications": "Notifications",
+      "billing": "Billing",
+      "config": "Flags & config",
+      "cms": "Site CMS",
+      "support": "Support",
+      "health": "Platform health",
+      "security": "Security & audit"
+    }
+  },
+  "devPanel": {
+    "title": "Access & Controls",
+    "roleSwitcher": "Workspace Access / Role",
+    "stateForcer": "Screen State",
+    "simulator": "Live Fleet Feed",
+    "resetMocks": "Reset Data",
+    "triggerDelay": "Delay a bus",
+    "triggerSilent": "Bus silent",
+    "triggerStale": "Stale GPS (>2m)",
+    "triggerEarlyEnd": "End trip early"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "@busride/i18n",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./formatters": "./src/formatters.ts"
+  },
+  "dependencies": {
+    "i18next": "^24.2.0",
+    "react-i18next": "^15.4.0"
+  },
+  "devDependencies": {
+    "@busride/config": "workspace:*",
+    "react": "^18.3.1",
+    "typescript": "^5.7.2"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

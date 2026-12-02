@@ -1,0 +1,87 @@
+:root {
+  /* BusRide Orange & White Light Theme */
+  --background: 30 60% 99%;          /* #FFFBF7 warm alabaster canvas */
+  --foreground: 24 14% 8%;           /* #171412 deep charcoal ink */
+  --surface: 0 0% 100%;              /* #FFFFFF pure crisp white cards */
+  --surface-subtle: 30 43% 97%;      /* #FCF8F3 elevated tint */
+
+  --card: 0 0% 100%;
+  --card-foreground: 24 14% 8%;
+
+  --primary: 25 95% 53%;             /* #F97316 BusRide Signature Orange */
+  --primary-hover: 21 90% 48%;       /* #EA580C AA-accessible orange hover */
+  --primary-foreground: 0 0% 100%;
+  --primary-soft: 33 100% 96%;       /* #FFF7ED soft orange pill bg */
+
+  --secondary: 30 25% 94%;
+  --secondary-foreground: 24 14% 14%;
+
+  --muted: 30 20% 94%;
+  --muted-foreground: 24 8% 42%;
+
+  --accent: 33 100% 95%;
+  --accent-foreground: 21 90% 38%;
+
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 30 18% 89%;
+  --input: 30 18% 87%;
+  --ring: 25 95% 53%;
+  --radius: 0.75rem;
+
+  /* Safety & Trip Status Semantics (kept distinct from brand orange) */
+  --status-ontime: 142 71% 35%;      /* Emerald green */
+  --status-ontime-bg: 142 76% 94%;
+  --status-delayed: 38 92% 40%;      /* Amber gold */
+  --status-delayed-bg: 48 96% 92%;
+  --status-silent: 0 72% 48%;        /* Crimson */
+  --status-silent-bg: 0 86% 95%;
+  --status-completed: 201 94% 38%;   /* Sky blue */
+  --status-completed-bg: 201 94% 93%;
+}
+
+.dark {
+  --background: 222 20% 7%;
+  --foreground: 30 20% 96%;
+  --surface: 222 18% 11%;
+  --surface-subtle: 222 17% 14%;
+
+  --card: 222 18% 11%;
+  --card-foreground: 30 20% 96%;
+
+  --primary: 27 96% 58%;
+  --primary-hover: 25 95% 53%;
+  --primary-foreground: 24 14% 8%;
+  --primary-soft: 25 55% 18%;
+
+  --secondary: 222 16% 17%;
+  --secondary-foreground: 30 20% 94%;
+
+  --muted: 222 16% 17%;
+  --muted-foreground: 220 10% 65%;
+
+  --accent: 25 45% 18%;
+  --accent-foreground: 27 96% 72%;
+
+  --destructive: 0 72% 55%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 222 14% 20%;
+  --input: 222 14% 22%;
+  --ring: 27 96% 58%;
+
+  --status-ontime: 142 69% 58%;
+  --status-ontime-bg: 142 50% 16%;
+  --status-delayed: 43 96% 60%;
+  --status-delayed-bg: 38 55% 16%;
+  --status-silent: 0 84% 66%;
+  --status-silent-bg: 0 50% 18%;
+  --status-completed: 199 89% 62%;
+  --status-completed-bg: 201 55% 17%;
+}
+
+/* Optional per-school branding override in Parent PWA */
+[data-school-brand] {
+  --primary: var(--school-brand-hsl, 25 95% 53%);
+}

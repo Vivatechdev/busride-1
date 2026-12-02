@@ -1,0 +1,27 @@
+{
+  "name": "busride-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "BusRide school bus live tracking frontend monorepo (Next.js App Router + MSW + Orange & White UI)",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "corepack pnpm --filter @busride/web dev",
+    "build": "corepack pnpm --filter @busride/web build",
+    "start": "corepack pnpm --filter @busride/web start",
+    "typecheck": "corepack pnpm -r typecheck",
+    "lint": "corepack pnpm -r lint",
+    "test": "corepack pnpm -r test",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,md,css,yaml}\"",
+    "docs:screens": "node scripts/generate-screens-xlsx.mjs",
+    "clean": "corepack pnpm -r clean"
+  },
+  "devDependencies": {
+    "eslint": "^9.16.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2",
+    "xlsx": "^0.18.5"
+  }
+}
