@@ -13,4 +13,18 @@ export async function startBrowserMocks(): Promise<void> {
       url: "/mockServiceWorker.js",
     },
   });
+
+  if ("serviceWorker" in navigator && !navigator.serviceWorker.controller) {
+    await new Promise<void>((resolve) => {
+      const timer = setTimeout(resolve, 600);
+      navigator.serviceWorker.addEventListener(
+        "controllerchange",
+        () => {
+          clearTimeout(timer);
+          resolve();
+        },
+        { once: true },
+      );
+    });
+  }
 }

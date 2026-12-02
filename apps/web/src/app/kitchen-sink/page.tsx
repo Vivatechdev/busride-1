@@ -1,16 +1,14 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import type { ColumnDef } from "@tanstack/react-table";
 import { ArrowLeft, Bell, Bus, MapPinned, ShieldAlert, Trash2, Users } from "lucide-react";
 import {
-  subscribeLiveFleetStream,
   useAuditLogs,
   useLiveBuses,
   usePricing,
   useStudents,
-  type LiveBusPosition,
   type Student,
 } from "@busride/api-client";
 import { formatCurrency, formatDateTime, useTranslation } from "@busride/i18n";
@@ -69,7 +67,6 @@ export default function KitchenSinkPage() {
   const { user, startImpersonation } = useAuth();
   const [search, setSearch] = useState("");
   const [selectedTripId, setSelectedTripId] = useState<string | null>(null);
-  const [streamBuses, setStreamBuses] = useState<LiveBusPosition[]>([]);
   const [activeStep, setActiveStep] = useState(1);
   const [suspendOpen, setSuspendOpen] = useState(false);
   const [impersonateOpen, setImpersonateOpen] = useState(false);
@@ -85,14 +82,7 @@ export default function KitchenSinkPage() {
   const { data: pricingRes } = usePricing();
   const { data: auditRes } = useAuditLogs({ page: 1, pageSize: 5 });
 
-  useEffect(() => {
-    const unsubscribe = subscribeLiveFleetStream({
-      onData: (payload) => setStreamBuses(payload.buses),
-    });
-    return unsubscribe;
-  }, []);
-
-  const buses = streamBuses.length > 0 ? streamBuses : liveRes?.data ?? [];
+  const buses = liveRes?.data ?? [];
 
   type StudentRow = Student & Record<string, unknown>;
   const studentRows = useMemo<StudentRow[]>(

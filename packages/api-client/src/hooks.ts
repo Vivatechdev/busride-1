@@ -77,6 +77,7 @@ export function useLiveBuses() {
   return useQuery({
     queryKey: queryKeys.liveBuses(),
     queryFn: () => apiFetch<SingleResponse<LiveBusPosition[]>>("/v1/trips/live"),
+    refetchInterval: 5000,
   });
 }
 
@@ -161,8 +162,10 @@ export function useSimulatorTrigger() {
         method: "POST",
         body: JSON.stringify(payload),
       }),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: queryKeys.liveBuses() });
+    onSuccess: (res) => {
+      qc.setQueryData<SingleResponse<LiveBusPosition[]>>(queryKeys.liveBuses(), {
+        data: res.data.buses,
+      });
       void qc.invalidateQueries({ queryKey: ["trips"] });
     },
   });

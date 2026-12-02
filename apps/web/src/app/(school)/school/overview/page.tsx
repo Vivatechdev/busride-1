@@ -1,14 +1,12 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Link from "next/link";
 import { Bus, LayoutDashboard, MapPin, Route, Users } from "lucide-react";
 import {
-  subscribeLiveFleetStream,
   useBuses,
   useLiveBuses,
   useStudents,
-  type LiveBusPosition,
 } from "@busride/api-client";
 import { useTranslation } from "@busride/i18n";
 import {
@@ -30,16 +28,8 @@ export default function SchoolOverviewPage() {
   const { data: liveRes, isLoading, isError, refetch } = useLiveBuses();
   const { data: busesRes } = useBuses({ schoolId: "sch_lagos_prep", pageSize: 24 });
   const { data: studentsRes } = useStudents({ schoolId: "sch_lagos_prep", pageSize: 1 });
-  const [streamBuses, setStreamBuses] = useState<LiveBusPosition[]>([]);
 
-  useEffect(() => {
-    const unsub = subscribeLiveFleetStream({
-      onData: (payload) => setStreamBuses(payload.buses),
-    });
-    return unsub;
-  }, []);
-
-  const liveBuses = streamBuses.length > 0 ? streamBuses : liveRes?.data ?? [];
+  const liveBuses = liveRes?.data ?? [];
 
   const navItems: NavItem[] = [
     { href: "/school/overview", label: t("nav.school.overview"), icon: LayoutDashboard, active: true },

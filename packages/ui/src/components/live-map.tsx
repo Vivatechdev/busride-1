@@ -271,6 +271,7 @@ export function LiveMap({
         if (existing) {
           existing.setLngLat([bus.lng, bus.lat]);
           const el = existing.getElement();
+          el.setAttribute("aria-label", `${bus.busLabel} (${effectiveStatus})`);
           const arrow = el.querySelector<HTMLElement>("[data-bus-arrow]");
           if (arrow) {
             arrow.style.transform = `rotate(${bus.heading}deg)`;

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -19,10 +19,8 @@ import {
   Users,
 } from "lucide-react";
 import {
-  subscribeLiveFleetStream,
   useLiveBuses,
   usePricing,
-  type LiveBusPosition,
   type RoleId,
 } from "@busride/api-client";
 import {
@@ -48,16 +46,8 @@ export default function HomePage() {
   const { data: liveRes } = useLiveBuses();
   const { data: pricingRes } = usePricing();
   const { t, i18n } = useTranslation();
-  const [streamBuses, setStreamBuses] = useState<LiveBusPosition[]>([]);
 
-  useEffect(() => {
-    const unsubscribe = subscribeLiveFleetStream({
-      onData: (payload) => setStreamBuses(payload.buses),
-    });
-    return unsubscribe;
-  }, []);
-
-  const buses = streamBuses.length > 0 ? streamBuses : liveRes?.data ?? [];
+  const buses = liveRes?.data ?? [];
   const featuredBus = buses[0] ?? null;
   const featuredFreshness = featuredBus ? formatMinutesAgo(featuredBus.lastPingAt) : null;
   const plans = pricingRes?.data.plans ?? [];

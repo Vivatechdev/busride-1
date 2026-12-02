@@ -1,14 +1,12 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Link from "next/link";
 import { Activity, Building2, LayoutDashboard, ShieldCheck } from "lucide-react";
 import {
-  subscribeLiveFleetStream,
   useAuditLogs,
   useLiveBuses,
   useSchools,
-  type LiveBusPosition,
 } from "@busride/api-client";
 import { formatDateTime, useTranslation } from "@busride/i18n";
 import {
@@ -30,16 +28,8 @@ export default function PlatformOverviewPage() {
   const { data: schoolsRes, isLoading, isError, refetch } = useSchools({ pageSize: 10 });
   const { data: liveRes } = useLiveBuses();
   const { data: auditRes } = useAuditLogs({ page: 1, pageSize: 6 });
-  const [streamBuses, setStreamBuses] = useState<LiveBusPosition[]>([]);
 
-  useEffect(() => {
-    const unsub = subscribeLiveFleetStream({
-      onData: (payload) => setStreamBuses(payload.buses),
-    });
-    return unsub;
-  }, []);
-
-  const buses = streamBuses.length > 0 ? streamBuses : liveRes?.data ?? [];
+  const buses = liveRes?.data ?? [];
 
   const platformNav: NavItem[] = [
     {

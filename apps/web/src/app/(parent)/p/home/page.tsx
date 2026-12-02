@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useState } from "react";
+import React, { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -14,7 +14,7 @@ import {
   Navigation,
   Settings,
 } from "lucide-react";
-import { subscribeLiveFleetStream, useLiveBuses, type LiveBusPosition } from "@busride/api-client";
+import { useLiveBuses } from "@busride/api-client";
 import { formatMinutesAgo, useTranslation } from "@busride/i18n";
 import {
   Badge,
@@ -37,18 +37,21 @@ function ParentHomeContent() {
   const activeTab = searchParams.get("tab") ?? "home";
   const { t } = useTranslation();
   const { data: liveRes, isLoading, isError, refetch } = useLiveBuses();
-  const [streamBuses, setStreamBuses] = useState<LiveBusPosition[]>([]);
 
-  useEffect(() => {
-    const unsub = subscribeLiveFleetStream({
-      onData: (payload) => setStreamBuses(payload.buses),
-    });
-    return unsub;
-  }, []);
-
-  const buses = streamBuses.length > 0 ? streamBuses : liveRes?.data ?? [];
+  const buses = liveRes?.data ?? [];
   const childBus = buses[0] ?? null;
   const freshness = childBus ? formatMinutesAgo(childBus.lastPingAt) : null;
+  const effectiveStatus =
+    childBus && freshness?.isStale && childBus.status === "on_time"
+      ? "stale"
+      : childBus?.status ?? "on_time";
+
+  const nextStopIndex = childBus
+    ? Math.max(
+        0,
+        childBus.stops.findIndex((s) => s.name === childBus.nextStopName),
+      )
+    : 1;
 
   const parentNav: NavItem[] = [
     { href: "/p/home", label: t("nav.parent.home"), icon: Home, active: activeTab === "home" },
@@ -106,30 +109,53 @@ function ParentHomeContent() {
                     <CardTitle className="text-base">
                       {childBus?.busLabel ?? "Bus 01"}
                     </CardTitle>
-                    <StatusPill status={childBus?.status ?? "on_time"} />
+                    <StatusPill status={effectiveStatus} />
                   </div>
                   <CardDescription>{childBus?.routeName ?? "Admiralty Way Express"}</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-3">
-                  {(childBus?.stops ?? []).slice(0, 6).map((stop, idx) => (
-                    <div key={stop.id} className="flex items-center justify-between text-xs">
-                      <span className="flex items-center gap-2 font-medium text-foreground">
-                        <span
-                          className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${
-                            idx === 0
-                              ? "bg-status-ontime text-white"
-                              : idx === 1
-                                ? "bg-primary text-white"
-                                : "border border-border text-muted-foreground"
-                          }`}
-                        >
-                          {idx === 0 ? <Check className="h-3 w-3" /> : idx + 1}
-                        </span>
-                        {stop.name}
-                      </span>
-                      <span className="font-mono text-muted-foreground">{stop.scheduledTime}</span>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-2 gap-2 rounded-xl bg-surface-subtle p-3 text-xs">
+                    <div>
+                      <span className="text-muted-foreground">{t("parentHome.arrivingIn")}</span>
+                      <p className="font-mono text-sm font-extrabold text-primary">
+                        {childBus ? `${childBus.etaMinutes} min` : "—"}
+                      </p>
                     </div>
-                  ))}
+                    <div>
+                      <span className="text-muted-foreground">{t("parentHome.updated")}</span>
+                      <p className="font-semibold text-foreground">
+                        {freshness?.label ?? t("common.justNow")}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    {(childBus?.stops ?? []).slice(0, 6).map((stop, idx) => {
+                      const isDone = effectiveStatus === "completed" || idx < nextStopIndex;
+                      const isCurrent = effectiveStatus !== "completed" && idx === nextStopIndex;
+                      return (
+                        <div key={stop.id} className="flex items-center justify-between text-xs">
+                          <span className="flex items-center gap-2 font-medium text-foreground">
+                            <span
+                              className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${
+                                isDone
+                                  ? "bg-status-ontime text-white"
+                                  : isCurrent
+                                    ? "bg-primary text-white"
+                                    : "border border-border text-muted-foreground"
+                              }`}
+                            >
+                              {isDone ? <Check className="h-3 w-3" /> : idx + 1}
+                            </span>
+                            <span className={isCurrent ? "font-bold text-foreground" : "text-muted-foreground"}>
+                              {stop.name}
+                            </span>
+                          </span>
+                          <span className="font-mono text-muted-foreground">{stop.scheduledTime}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </CardContent>
               </Card>
             </div>
@@ -181,7 +207,7 @@ function ParentHomeContent() {
                           </CardDescription>
                         </div>
                       </div>
-                      <StatusPill status={childBus?.status ?? "on_time"} />
+                      <StatusPill status={effectiveStatus} />
                     </div>
                   </CardHeader>
                   <CardContent className="grid grid-cols-3 gap-2 border-t border-border pt-3 text-xs">
