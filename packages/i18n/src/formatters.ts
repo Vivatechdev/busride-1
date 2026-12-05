@@ -93,3 +93,22 @@ export function formatMinutesAgo(isoUtc: string, nowMs = Date.now()): {
   if (diffSec < 60) return { minutes: 0, isStale: false, label: `${diffSec}s ago` };
   return { minutes, isStale, label: `${minutes} min ago` };
 }
+
+export function formatRelativePing(
+  isoUtc: string,
+  t: (key: string, opts?: Record<string, unknown>) => string,
+  nowMs = Date.now(),
+): { minutes: number; isStale: boolean; label: string } {
+  const ts = new Date(isoUtc).getTime();
+  if (Number.isNaN(ts)) {
+    return { minutes: 999, isStale: true, label: t("common.noPingYet") };
+  }
+  const diffSec = Math.max(0, Math.floor((nowMs - ts) / 1000));
+  const minutes = Math.floor(diffSec / 60);
+  const isStale = diffSec >= 120;
+  if (diffSec < 15) return { minutes: 0, isStale: false, label: t("common.justNow") };
+  if (diffSec < 60) {
+    return { minutes: 0, isStale: false, label: t("common.secondsAgo", { count: diffSec }) };
+  }
+  return { minutes, isStale, label: t("common.minutesAgo", { count: minutes }) };
+}

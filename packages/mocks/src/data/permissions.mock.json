@@ -149,8 +149,10 @@
         "students:import",
         "trips:view",
         "attendance:view",
+        "attendance:manage",
         "alerts:view",
         "alerts:manage",
+        "announcements:view",
         "announcements:manage",
         "reports:view",
         "school_billing:view",
@@ -180,8 +182,10 @@
         "students:import",
         "trips:view",
         "attendance:view",
+        "attendance:manage",
         "alerts:view",
         "alerts:manage",
+        "announcements:view",
         "announcements:manage",
         "reports:view",
         "pii:reveal"
@@ -203,6 +207,7 @@
         "trips:view",
         "attendance:view",
         "alerts:view",
+        "announcements:view",
         "reports:view"
       ]
     },

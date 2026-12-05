@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   /* BusRide Orange & White Light Theme */
   --background: 30 60% 99%;          /* #FFFBF7 warm alabaster canvas */
   --foreground: 24 14% 8%;           /* #171412 deep charcoal ink */
@@ -39,9 +40,14 @@
   --status-silent-bg: 0 86% 95%;
   --status-completed: 201 94% 38%;   /* Sky blue */
   --status-completed-bg: 201 94% 93%;
+
+  --scrollbar-thumb: 28 16% 74%;
+  --scrollbar-thumb-hover: 25 90% 56%;
+  --scrollbar-thumb-active: 25 95% 48%;
 }
 
 .dark {
+  color-scheme: dark;
   --background: 222 20% 7%;
   --foreground: 30 20% 96%;
   --surface: 222 18% 11%;
@@ -79,9 +85,64 @@
   --status-silent-bg: 0 50% 18%;
   --status-completed: 199 89% 62%;
   --status-completed-bg: 201 55% 17%;
+
+  --scrollbar-thumb: 222 14% 30%;
+  --scrollbar-thumb-hover: 27 94% 58%;
+  --scrollbar-thumb-active: 25 95% 53%;
 }
 
 /* Optional per-school branding override in Parent PWA */
 [data-school-brand] {
   --primary: var(--school-brand-hsl, 25 95% 53%);
+}
+
+/* Slim, pill-shaped, theme-aware scrollbars for page & nested containers */
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html::-webkit-scrollbar,
+:root::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-button {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: hsl(var(--scrollbar-thumb) / 0.72);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+  min-height: 36px;
+  min-width: 36px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: hsl(var(--scrollbar-thumb-hover) / 0.88);
+}
+
+*::-webkit-scrollbar-thumb:active {
+  background-color: hsl(var(--scrollbar-thumb-active));
+}
+
+/* Firefox fallback (scoped so Chromium preserves ::-webkit-scrollbar pills) */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--scrollbar-thumb) / 0.75) transparent;
+  }
 }

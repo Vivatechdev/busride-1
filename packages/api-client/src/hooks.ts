@@ -1,9 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch, buildQueryString } from "./client";
 import type {
+  AbsenceRecord,
+  Announcement,
+  Attendant,
   AuditLogEntry,
   AuthSession,
   Bus,
+  Driver,
+  ImportStudentRowInput,
+  Incident,
+  Invoice,
   ListQueryParams,
   LiveBusPosition,
   PaginatedResponse,
@@ -12,21 +19,38 @@ import type {
   RoleDefinition,
   RoleId,
   Route,
+  RouteStop,
   School,
+  SchoolReportsSummary,
+  SchoolSettings,
   SimulatorTriggerAction,
   SingleResponse,
   Student,
+  StudentDetailResponse,
   Trip,
+  TripReplayDetail,
   UserAccount,
 } from "./types";
 
 export const queryKeys = {
   schools: (params?: ListQueryParams) => ["schools", params ?? {}] as const,
   buses: (params?: ListQueryParams) => ["buses", params ?? {}] as const,
+  drivers: (params?: ListQueryParams) => ["drivers", params ?? {}] as const,
+  attendants: (params?: ListQueryParams) => ["attendants", params ?? {}] as const,
   routes: (params?: ListQueryParams) => ["routes", params ?? {}] as const,
+  routeDetail: (id: string) => ["route", id] as const,
   students: (params?: ListQueryParams) => ["students", params ?? {}] as const,
+  studentDetail: (id: string) => ["student", id] as const,
   trips: (params?: ListQueryParams) => ["trips", params ?? {}] as const,
+  tripReplay: (id: string) => ["trip-replay", id] as const,
   liveBuses: () => ["live-buses"] as const,
+  absences: (params?: ListQueryParams) => ["absences", params ?? {}] as const,
+  incidents: (params?: ListQueryParams) => ["incidents", params ?? {}] as const,
+  announcements: (params?: ListQueryParams) => ["announcements", params ?? {}] as const,
+  invoices: (params?: ListQueryParams) => ["invoices", params ?? {}] as const,
+  schoolSettings: (schoolId: string) => ["school-settings", schoolId] as const,
+  schoolReports: (schoolId: string, range: string) => ["school-reports", schoolId, range] as const,
+  users: (params?: ListQueryParams) => ["users", params ?? {}] as const,
   auditLogs: (params?: ListQueryParams) => ["audit-logs", params ?? {}] as const,
   pricing: () => ["pricing"] as const,
   roles: () => ["roles"] as const,
@@ -49,11 +73,117 @@ export function useBuses(params?: ListQueryParams) {
   });
 }
 
+export function useCreateBus() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: Omit<Bus, "id" | "liveStatus" | "lastPingAt">) =>
+      apiFetch<SingleResponse<Bus>>("/v1/buses", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["buses"] }),
+  });
+}
+
+export function useUpdateBus() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...patch }: Partial<Bus> & { id: string }) =>
+      apiFetch<SingleResponse<Bus>>(`/v1/buses/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["buses"] }),
+  });
+}
+
+export function useDrivers(params?: ListQueryParams) {
+  return useQuery({
+    queryKey: queryKeys.drivers(params),
+    queryFn: () =>
+      apiFetch<PaginatedResponse<Driver>>(`/v1/drivers${buildQueryString(params)}`),
+  });
+}
+
+export function useCreateDriver() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: Omit<Driver, "id" | "complianceScore">) =>
+      apiFetch<SingleResponse<Driver>>("/v1/drivers", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["drivers"] }),
+  });
+}
+
+export function useAttendants(params?: ListQueryParams) {
+  return useQuery({
+    queryKey: queryKeys.attendants(params),
+    queryFn: () =>
+      apiFetch<PaginatedResponse<Attendant>>(`/v1/attendants${buildQueryString(params)}`),
+  });
+}
+
+export function useCreateAttendant() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: Omit<Attendant, "id">) =>
+      apiFetch<SingleResponse<Attendant>>("/v1/attendants", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["attendants"] }),
+  });
+}
+
 export function useRoutes(params?: ListQueryParams) {
   return useQuery({
     queryKey: queryKeys.routes(params),
     queryFn: () =>
       apiFetch<PaginatedResponse<Route>>(`/v1/routes${buildQueryString(params)}`),
+  });
+}
+
+export function useRoute(id: string) {
+  return useQuery({
+    queryKey: queryKeys.routeDetail(id),
+    queryFn: () => apiFetch<SingleResponse<Route>>(`/v1/routes/${id}`),
+    enabled: Boolean(id),
+  });
+}
+
+export function useCreateRoute() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: {
+      schoolId: string;
+      name: string;
+      code: string;
+      direction: Route["direction"];
+      busId: string | null;
+      stops: Array<Omit<RouteStop, "id" | "routeId">>;
+    }) =>
+      apiFetch<SingleResponse<Route>>("/v1/routes", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["routes"] }),
+  });
+}
+
+export function useUpdateRoute() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...patch }: Partial<Route> & { id: string }) =>
+      apiFetch<SingleResponse<Route>>(`/v1/routes/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      }),
+    onSuccess: (res) => {
+      qc.setQueryData(queryKeys.routeDetail(res.data.id), res);
+      void qc.invalidateQueries({ queryKey: ["routes"] });
+    },
   });
 }
 
@@ -65,6 +195,66 @@ export function useStudents(params?: ListQueryParams) {
   });
 }
 
+export function useStudentDetail(id: string) {
+  return useQuery({
+    queryKey: queryKeys.studentDetail(id),
+    queryFn: () => apiFetch<SingleResponse<StudentDetailResponse>>(`/v1/students/${id}`),
+    enabled: Boolean(id),
+  });
+}
+
+export function useCreateStudent() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: {
+      schoolId: string;
+      firstName: string;
+      lastName: string;
+      grade: string;
+      routeId: string;
+      stopId: string;
+    }) =>
+      apiFetch<SingleResponse<Student>>("/v1/students", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["students"] }),
+  });
+}
+
+export function useUpdateStudent() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...patch }: Partial<Student> & { id: string }) =>
+      apiFetch<SingleResponse<Student>>(`/v1/students/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      }),
+    onSuccess: (res) => {
+      void qc.invalidateQueries({ queryKey: ["students"] });
+      void qc.invalidateQueries({ queryKey: queryKeys.studentDetail(res.data.id) });
+    },
+  });
+}
+
+export function useImportStudents() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: { schoolId: string; rows: ImportStudentRowInput[] }) =>
+      apiFetch<SingleResponse<{ importedCount: number; students: Student[] }>>(
+        "/v1/students/import",
+        {
+          method: "POST",
+          body: JSON.stringify(payload),
+        },
+      ),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["students"] });
+      void qc.invalidateQueries({ queryKey: ["routes"] });
+    },
+  });
+}
+
 export function useTrips(params?: ListQueryParams) {
   return useQuery({
     queryKey: queryKeys.trips(params),
@@ -73,11 +263,161 @@ export function useTrips(params?: ListQueryParams) {
   });
 }
 
+export function useTripReplay(id: string) {
+  return useQuery({
+    queryKey: queryKeys.tripReplay(id),
+    queryFn: () => apiFetch<SingleResponse<TripReplayDetail>>(`/v1/trips/${id}/replay`),
+    enabled: Boolean(id),
+  });
+}
+
 export function useLiveBuses() {
   return useQuery({
     queryKey: queryKeys.liveBuses(),
     queryFn: () => apiFetch<SingleResponse<LiveBusPosition[]>>("/v1/trips/live"),
     refetchInterval: 5000,
+  });
+}
+
+export function useAbsences(params?: ListQueryParams) {
+  return useQuery({
+    queryKey: queryKeys.absences(params),
+    queryFn: () =>
+      apiFetch<PaginatedResponse<AbsenceRecord>>(`/v1/absences${buildQueryString(params)}`),
+  });
+}
+
+export function useUpdateAbsence() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...patch }: Partial<AbsenceRecord> & { id: string }) =>
+      apiFetch<SingleResponse<AbsenceRecord>>(`/v1/absences/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["absences"] }),
+  });
+}
+
+export function useIncidents(params?: ListQueryParams) {
+  return useQuery({
+    queryKey: queryKeys.incidents(params),
+    queryFn: () =>
+      apiFetch<PaginatedResponse<Incident>>(`/v1/incidents${buildQueryString(params)}`),
+  });
+}
+
+export function useUpdateIncident() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...patch }: Partial<Incident> & { id: string }) =>
+      apiFetch<SingleResponse<Incident>>(`/v1/incidents/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["incidents"] }),
+  });
+}
+
+export function useAnnouncements(params?: ListQueryParams) {
+  return useQuery({
+    queryKey: queryKeys.announcements(params),
+    queryFn: () =>
+      apiFetch<PaginatedResponse<Announcement>>(`/v1/announcements${buildQueryString(params)}`),
+  });
+}
+
+export function useCreateAnnouncement() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (
+      payload: Omit<Announcement, "id" | "deliveredCount" | "readCount" | "createdAt">,
+    ) =>
+      apiFetch<SingleResponse<Announcement>>("/v1/announcements", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["announcements"] }),
+  });
+}
+
+export function useInvoices(params?: ListQueryParams) {
+  return useQuery({
+    queryKey: queryKeys.invoices(params),
+    queryFn: () =>
+      apiFetch<PaginatedResponse<Invoice>>(`/v1/invoices${buildQueryString(params)}`),
+  });
+}
+
+export function useSchoolSettings(schoolId: string) {
+  return useQuery({
+    queryKey: queryKeys.schoolSettings(schoolId),
+    queryFn: () => apiFetch<SingleResponse<SchoolSettings>>(`/v1/schools/${schoolId}/settings`),
+    enabled: Boolean(schoolId),
+  });
+}
+
+export function useUpdateSchoolSettings() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ schoolId, ...patch }: Partial<SchoolSettings> & { schoolId: string }) =>
+      apiFetch<SingleResponse<SchoolSettings>>(`/v1/schools/${schoolId}/settings`, {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      }),
+    onSuccess: (res) => {
+      qc.setQueryData(queryKeys.schoolSettings(res.data.schoolId), res);
+      void qc.invalidateQueries({ queryKey: ["schools"] });
+    },
+  });
+}
+
+export function useSchoolReports(schoolId: string, range: "weekly" | "monthly" = "weekly") {
+  return useQuery({
+    queryKey: queryKeys.schoolReports(schoolId, range),
+    queryFn: () =>
+      apiFetch<SingleResponse<SchoolReportsSummary>>(
+        `/v1/schools/${schoolId}/reports?range=${range}`,
+      ),
+    enabled: Boolean(schoolId),
+  });
+}
+
+export function useUsers(params?: ListQueryParams) {
+  return useQuery({
+    queryKey: queryKeys.users(params),
+    queryFn: () =>
+      apiFetch<PaginatedResponse<UserAccount>>(`/v1/users${buildQueryString(params)}`),
+  });
+}
+
+export function useInviteSchoolUser() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: {
+      schoolId: string;
+      name: string;
+      email: string;
+      phone: string;
+      role: "school_owner" | "transport_head" | "school_viewer";
+    }) =>
+      apiFetch<SingleResponse<UserAccount>>("/v1/users", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["users"] }),
+  });
+}
+
+export function useUpdateUser() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...patch }: Partial<UserAccount> & { id: string }) =>
+      apiFetch<SingleResponse<UserAccount>>(`/v1/users/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["users"] }),
   });
 }
 
@@ -180,6 +520,41 @@ export function useResetMocks() {
       }),
     onSuccess: () => {
       void qc.invalidateQueries();
+    },
+  });
+}
+
+export type DeletableResource =
+  | "buses"
+  | "drivers"
+  | "attendants"
+  | "routes"
+  | "students"
+  | "announcements";
+
+export function useDeleteRecord(resource: DeletableResource) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      apiFetch<SingleResponse<Record<string, unknown>>>(`/v1/${resource}/${id}`, {
+        method: "DELETE",
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: [resource] });
+    },
+  });
+}
+
+export function useRestoreRecord(resource: DeletableResource) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (item: Record<string, unknown>) =>
+      apiFetch<SingleResponse<Record<string, unknown>>>("/v1/restore", {
+        method: "POST",
+        body: JSON.stringify({ resource, item }),
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: [resource] });
     },
   });
 }

@@ -224,3 +224,231 @@ paths:
       responses:
         "200":
           description: Reset confirmation
+
+  /v1/buses/{id}:
+    patch:
+      summary: Update bus assignment (driver, attendant, route, status)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Updated bus
+
+  /v1/drivers:
+    get:
+      summary: Paginated list of drivers
+      responses:
+        "200":
+          description: Paginated drivers
+    post:
+      summary: Create driver
+      responses:
+        "201":
+          description: Created driver
+
+  /v1/attendants:
+    get:
+      summary: Paginated list of bus attendants
+      responses:
+        "200":
+          description: Paginated attendants
+    post:
+      summary: Create attendant
+      responses:
+        "201":
+          description: Created attendant
+
+  /v1/routes/{id}:
+    get:
+      summary: Route detail with ordered stops
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Route object
+    patch:
+      summary: Update route name, stops order, and scheduled times
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Updated route
+
+  /v1/students/{id}:
+    get:
+      summary: Student detail with guardians, stop, bus, absences, and pickup persons
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: StudentDetailResponse
+    patch:
+      summary: Update student fields (stop assignment, today's attendance)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Updated student
+
+  /v1/students/import:
+    post:
+      summary: Bulk import validated student CSV rows
+      responses:
+        "201":
+          description: Imported count and created students
+
+  /v1/trips/{id}/replay:
+    get:
+      summary: Historical pings, route, and boarding events for trip replay
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: TripReplayDetail
+
+  /v1/absences:
+    get:
+      summary: Paginated parent-reported absences
+      responses:
+        "200":
+          description: Paginated absences
+
+  /v1/absences/{id}:
+    patch:
+      summary: Acknowledge or update an absence record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Updated absence
+
+  /v1/incidents/{id}:
+    patch:
+      summary: Acknowledge, resolve, or add dispatch notes to an incident
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Updated incident
+
+  /v1/announcements:
+    get:
+      summary: Paginated school announcements
+      responses:
+        "200":
+          description: Paginated announcements
+    post:
+      summary: Create or schedule a school announcement
+      responses:
+        "201":
+          description: Created announcement
+
+  /v1/schools/{id}/settings:
+    get:
+      summary: School profile, branding, and alert threshold settings
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: SchoolSettings
+    patch:
+      summary: Update school profile, branding, and alert thresholds
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Updated SchoolSettings
+
+  /v1/schools/{id}/reports:
+    get:
+      summary: Weekly or monthly school transport reports
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: range
+          in: query
+          schema: { type: string, enum: [weekly, monthly] }
+      responses:
+        "200":
+          description: SchoolReportsSummary
+
+  /v1/users:
+    get:
+      summary: Paginated staff accounts
+      responses:
+        "200":
+          description: Paginated users
+    post:
+      summary: Invite school staff user
+      responses:
+        "201":
+          description: Invited user
+
+  /v1/users/{id}:
+    patch:
+      summary: Update user role or disable account
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Updated user
+
+  /v1/{resource}/{id}:
+    delete:
+      summary: Delete a record (buses, drivers, attendants, routes, students, announcements)
+      parameters:
+        - name: resource
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [buses, drivers, attendants, routes, students, announcements]
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Deleted record snapshot for undo recovery
+
+  /v1/restore:
+    post:
+      summary: Restore a deleted record snapshot (Undo support)
+      responses:
+        "200":
+          description: Restored record snapshot

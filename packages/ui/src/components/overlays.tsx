@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { AlertTriangle, Check, ShieldAlert, X } from "lucide-react";
 import { Toaster as SonnerToaster, toast } from "sonner";
@@ -22,7 +22,7 @@ export function DialogContent({
       <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px]" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed left-1/2 top-1/2 z-50 w-[95vw] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border bg-surface p-6 shadow-elevated focus:outline-none",
+          "fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-[95vw] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-border bg-surface p-6 shadow-elevated focus:outline-none",
           className,
         )}
         {...props}
@@ -49,7 +49,7 @@ export function DrawerContent({
       <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px]" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed bottom-0 right-0 top-0 z-50 flex w-full max-w-md flex-col border-l border-border bg-surface p-6 shadow-elevated focus:outline-none",
+          "fixed bottom-0 right-0 top-0 z-50 flex w-full max-w-md flex-col overflow-y-auto border-l border-border bg-surface p-6 shadow-elevated focus:outline-none",
           className,
         )}
         {...props}
@@ -126,6 +126,14 @@ export function ConfirmDialog({
   const reasonValid = !requireReason || reason.trim().length >= 5;
   const canSubmit = phraseValid && reasonValid && !submitting;
 
+  useEffect(() => {
+    if (!open) {
+      setTyped("");
+      setReason("");
+      setSubmitting(false);
+    }
+  }, [open]);
+
   const handleConfirm = async () => {
     if (!canSubmit) return;
     setSubmitting(true);
@@ -191,9 +199,11 @@ export function ConfirmDialog({
             </div>
           )}
 
-          <p className="rounded-lg bg-primary-soft px-3 py-2 text-xs font-medium text-accent-foreground">
-            {t("app.loggedActionHint")}
-          </p>
+          {(requireReason || typePhrase) && (
+            <p className="rounded-lg bg-primary-soft px-3 py-2 text-xs font-medium text-accent-foreground">
+              {t("app.loggedActionHint")}
+            </p>
+          )}
         </div>
 
         <div className="mt-6 flex justify-end gap-2">
@@ -205,7 +215,7 @@ export function ConfirmDialog({
             disabled={!canSubmit}
             onClick={handleConfirm}
           >
-            {submitting ? "Working…" : confirmLabel}
+            {submitting ? t("common.working") : confirmLabel}
           </Button>
         </div>
       </DialogContent>
@@ -271,11 +281,42 @@ export function Toaster() {
     <SonnerToaster
       position="top-right"
       richColors
+      closeButton
+      duration={3500}
       toastOptions={{
-        className: "border border-border bg-surface text-foreground shadow-elevated",
+        classNames: {
+          toast: "border border-border bg-surface text-foreground shadow-elevated",
+          closeButton:
+            "!border !border-border !bg-surface !text-foreground hover:!bg-muted transition-colors",
+        },
       }}
     />
   );
+}
+
+export function showUndoToast({
+  message,
+  undoLabel = "Undo",
+  onUndo,
+  duration = 6000,
+}: {
+  message: string;
+  undoLabel?: string;
+  onUndo: () => void | Promise<void>;
+  duration?: number;
+}) {
+  let undone = false;
+  toast.warning(message, {
+    duration,
+    action: {
+      label: undoLabel,
+      onClick: () => {
+        if (undone) return;
+        undone = true;
+        void onUndo();
+      },
+    },
+  });
 }
 
 export { toast };

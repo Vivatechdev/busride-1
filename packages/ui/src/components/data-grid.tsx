@@ -141,12 +141,12 @@ export function DataGrid<TData extends Record<string, unknown>>({
     : 1;
 
   return (
-    <div className="space-y-3">
+    <div className="min-w-0 space-y-3">
       {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-1 flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
           {onSearchChange && (
-            <div className="relative min-w-[220px] max-w-xs flex-1">
+            <div className="relative w-full flex-1 sm:min-w-[220px] sm:max-w-xs">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={searchValue}

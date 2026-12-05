@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -11,12 +11,14 @@ import {
   Clock,
   Globe,
   MapPin,
+  Menu,
   Moon,
   Navigation,
   PhoneOff,
   Smartphone,
   Sun,
   Users,
+  X,
 } from "lucide-react";
 import {
   useLiveBuses,
@@ -26,7 +28,7 @@ import {
 import {
   SUPPORTED_LOCALES,
   formatCurrency,
-  formatMinutesAgo,
+  formatRelativePing,
   useTranslation,
 } from "@busride/i18n";
 import {
@@ -41,6 +43,7 @@ import {
 
 export default function HomePage() {
   const router = useRouter();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { demoUsers, switchUser } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const { data: liveRes } = useLiveBuses();
@@ -49,7 +52,7 @@ export default function HomePage() {
 
   const buses = liveRes?.data ?? [];
   const featuredBus = buses[0] ?? null;
-  const featuredFreshness = featuredBus ? formatMinutesAgo(featuredBus.lastPingAt) : null;
+  const featuredFreshness = featuredBus ? formatRelativePing(featuredBus.lastPingAt, t) : null;
   const plans = pricingRes?.data.plans ?? [];
   const passThrough = pricingRes?.data.parentPassThrough;
 
@@ -63,11 +66,11 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground transition-colors">
+    <div className="min-h-screen w-full overflow-x-clip bg-background text-foreground transition-colors">
       {/* Navigation */}
       <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Link href="/" className="focus:outline-none">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
+          <Link href="/" className="shrink-0 focus:outline-none">
             <BusRideLogo />
           </Link>
 
@@ -83,14 +86,14 @@ export default function HomePage() {
             </a>
           </nav>
 
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2 py-1.5">
-              <Globe className="h-3.5 w-3.5 text-muted-foreground" />
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <div className="flex items-center gap-1 rounded-lg border border-border bg-surface px-2 py-1.5">
+              <Globe className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
               <select
                 aria-label={t("common.language")}
                 value={i18n.language}
                 onChange={(e) => void i18n.changeLanguage(e.target.value)}
-                className="bg-transparent text-xs font-medium text-foreground focus:outline-none"
+                className="max-w-[88px] truncate bg-transparent text-xs font-medium text-foreground focus:outline-none sm:max-w-none"
               >
                 {SUPPORTED_LOCALES.map((loc) => (
                   <option key={loc.code} value={loc.code} className="bg-surface text-foreground">
@@ -109,35 +112,94 @@ export default function HomePage() {
               {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
             </Button>
 
-            <Button variant="ghost" size="sm" className="hidden sm:inline-flex" asChild>
+            <Button variant="ghost" size="sm" className="hidden md:inline-flex" asChild>
               <Link href="/login">{t("common.switchAccess")}</Link>
             </Button>
-            <Button size="sm" onClick={() => void openWorkspaceAs("school_owner")}>
+            <Button
+              size="sm"
+              className="hidden md:inline-flex"
+              onClick={() => void openWorkspaceAs("school_owner")}
+            >
               {t("common.openDashboard")}
+            </Button>
+
+            <Button
+              variant="outline"
+              size="icon"
+              className="md:hidden"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </Button>
           </div>
         </div>
+
+        {mobileMenuOpen && (
+          <div className="border-t border-border bg-surface px-4 py-4 md:hidden">
+            <nav className="flex flex-col gap-2 text-sm font-medium text-foreground">
+              <a
+                href="#how-it-works"
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-lg px-2 py-2 hover:bg-muted"
+              >
+                {t("home.nav.howItWorks")}
+              </a>
+              <a
+                href="#workspaces"
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-lg px-2 py-2 hover:bg-muted"
+              >
+                {t("home.nav.workspaces")}
+              </a>
+              <a
+                href="#pricing"
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-lg px-2 py-2 hover:bg-muted"
+              >
+                {t("home.nav.pricing")}
+              </a>
+            </nav>
+            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-border pt-3">
+              <Button variant="outline" size="sm" asChild>
+                <Link href="/login" onClick={() => setMobileMenuOpen(false)}>
+                  {t("common.switchAccess")}
+                </Link>
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  void openWorkspaceAs("school_owner");
+                }}
+              >
+                {t("common.openDashboard")}
+              </Button>
+            </div>
+          </div>
+        )}
       </header>
 
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-border bg-gradient-to-b from-surface-subtle to-background">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:py-24">
-          <div className="space-y-6 lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary-soft px-3.5 py-1 text-xs font-semibold text-accent-foreground">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-              {t("home.hero.badge")}
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 sm:gap-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:py-24">
+          <div className="min-w-0 space-y-5 sm:space-y-6 lg:col-span-7">
+            <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-primary/20 bg-primary-soft px-3.5 py-1 text-xs font-semibold text-accent-foreground">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+              <span className="truncate">{t("home.hero.badge")}</span>
             </div>
 
-            <h1 className="text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:leading-[1.1]">
+            <h1 className="text-3xl font-extrabold leading-[1.15] tracking-tight text-foreground sm:text-5xl lg:leading-[1.1]">
               {t("home.hero.titlePrefix")}{" "}
               <span className="text-primary">{t("home.hero.titleHighlight")}</span>
             </h1>
 
-            <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-lg">
               {t("home.hero.subtitle")}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-2.5 pt-1 sm:gap-3">
               <Button size="lg" onClick={() => void openWorkspaceAs("school_owner")}>
                 {t("home.hero.ctaSchool")}
                 <ArrowRight className="h-4 w-4" />
@@ -148,13 +210,13 @@ export default function HomePage() {
               </Button>
               <Link
                 href="/login"
-                className="px-2 text-sm font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                className="px-2 py-1 text-sm font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
               >
                 {t("home.hero.ctaRole")}
               </Link>
             </div>
 
-            <div className="flex flex-wrap items-center gap-6 pt-3 text-xs font-medium text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-xs font-medium text-muted-foreground">
               <span className="flex items-center gap-1.5">
                 <Check className="h-4 w-4 text-primary" />
                 {t("home.hero.bulletHardware")}
@@ -171,20 +233,20 @@ export default function HomePage() {
           </div>
 
           {/* Live Dispatch Card */}
-          <div className="lg:col-span-5">
-            <div className="rounded-3xl border border-border bg-surface p-5 shadow-elevated">
-              <div className="flex items-center justify-between border-b border-border pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
+          <div className="min-w-0 lg:col-span-5">
+            <div className="rounded-3xl border border-border bg-surface p-4 shadow-elevated sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
                     <Bus className="h-5 w-5" />
                   </div>
-                  <div>
-                    <p className="text-sm font-bold text-foreground">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold text-foreground">
                       {featuredBus
                         ? `${featuredBus.busLabel} · ${featuredBus.plateNumber}`
                         : "Bus 01 · LSD-310KJA"}
                     </p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="truncate text-xs text-muted-foreground">
                       {featuredBus?.schoolName ?? "Lekki Heights Preparatory"}
                     </p>
                   </div>
@@ -192,7 +254,7 @@ export default function HomePage() {
                 <StatusPill status={featuredBus?.status ?? "on_time"} />
               </div>
 
-              <div className="mt-4 grid grid-cols-3 gap-3 rounded-2xl bg-surface-subtle p-3.5">
+              <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-surface-subtle p-3 sm:gap-3 sm:p-3.5 [&>*]:min-w-0">
                 <div>
                   <p className="text-[11px] font-medium text-muted-foreground">
                     {t("home.dispatch.nextStop")}
@@ -257,7 +319,7 @@ export default function HomePage() {
                 })}
               </div>
 
-              <div className="mt-5 flex items-center justify-between border-t border-border pt-3.5 text-xs">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3.5 text-xs">
                 <span className="text-muted-foreground">
                   {t("home.dispatch.driver")}:{" "}
                   <strong className="text-foreground">
@@ -450,7 +512,7 @@ export default function HomePage() {
                   </p>
                   <div className="mt-5 flex items-baseline gap-1">
                     <span className="text-3xl font-extrabold text-foreground">
-                      {formatCurrency(plan.pricePerBusMonth)}
+                      {formatCurrency(plan.pricePerBusMonth, undefined, i18n.language)}
                     </span>
                     <span className="text-xs text-muted-foreground">
                       {t("home.pricing.perBusMonth")}
@@ -481,8 +543,8 @@ export default function HomePage() {
               </span>
               <span className="text-muted-foreground">
                 {t("home.pricing.passThroughBody", {
-                  monthly: formatCurrency(passThrough.pricePerStudentMonth),
-                  termly: formatCurrency(passThrough.pricePerStudentTerm),
+                  monthly: formatCurrency(passThrough.pricePerStudentMonth, undefined, i18n.language),
+                  termly: formatCurrency(passThrough.pricePerStudentTerm, undefined, i18n.language),
                   share: passThrough.schoolSharePercent,
                 })}
               </span>

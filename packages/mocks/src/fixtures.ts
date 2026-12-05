@@ -1,5 +1,7 @@
 import { faker } from "@faker-js/faker";
 import type {
+  AbsenceRecord,
+  Announcement,
   Attendant,
   AuditLogEntry,
   Bus,
@@ -9,12 +11,14 @@ import type {
   Invoice,
   InvoiceStatus,
   NotificationLog,
+  PickupPerson,
   PricingConfig,
   RoleDefinition,
   RoleId,
   Route,
   RouteStop,
   School,
+  SchoolSettings,
   Student,
   Ticket,
   Trip,
@@ -37,6 +41,10 @@ export interface MockDatabaseState {
   invoices: Invoice[];
   auditLogs: AuditLogEntry[];
   notifications: NotificationLog[];
+  announcements: Announcement[];
+  absences: AbsenceRecord[];
+  pickupPersons: PickupPerson[];
+  schoolSettings: Record<string, SchoolSettings>;
   roles: RoleDefinition[];
   users: UserAccount[];
   pricing: PricingConfig;
@@ -656,6 +664,103 @@ export function createSeededDatabase(): MockDatabaseState {
     permissions: r.permissions as RoleDefinition["permissions"],
   }));
 
+  // 13. Announcements
+  const announcements: Announcement[] = [
+    {
+      id: "ann_01",
+      schoolId: "sch_lagos_prep",
+      title: "Mid-term resumption morning pickup times",
+      body: "All Lekki & Chevron express buses resume 06:30 AM prompt departures on Monday. Please have riders at stops 5 minutes early.",
+      audience: "all",
+      audienceTarget: "All Guardians",
+      status: "sent",
+      scheduledAt: new Date(now - 86400_000 * 2).toISOString(),
+      deliveredCount: 194,
+      readCount: 172,
+      createdAt: new Date(now - 86400_000 * 2).toISOString(),
+    },
+    {
+      id: "ann_02",
+      schoolId: "sch_lagos_prep",
+      title: "Admiralty Way detour update",
+      body: "Due to road resurfacing near Admiralty Roundabout, Stop 3 pickup moves 80m east by the plaza gate.",
+      audience: "route",
+      audienceTarget: routes[0]?.name ?? "Admiralty Way Morning Express",
+      status: "sent",
+      scheduledAt: new Date(now - 3600_000 * 14).toISOString(),
+      deliveredCount: 48,
+      readCount: 41,
+      createdAt: new Date(now - 3600_000 * 14).toISOString(),
+    },
+    {
+      id: "ann_03",
+      schoolId: "sch_lagos_prep",
+      title: "End-of-term excursion bus schedule",
+      body: "Primary 5 excursion buses depart school gate at 08:30 AM with afternoon return at 02:45 PM.",
+      audience: "grade",
+      audienceTarget: "Primary 5",
+      status: "scheduled",
+      scheduledAt: new Date(now + 86400_000 * 3).toISOString(),
+      deliveredCount: 0,
+      readCount: 0,
+      createdAt: new Date(now - 3600_000 * 3).toISOString(),
+    },
+  ];
+
+  // 14. Parent-reported absences
+  const todayDate = new Date(now).toISOString().slice(0, 10);
+  const absences: AbsenceRecord[] = students.slice(0, 18).map((stu, idx) => {
+    const r = routes.find((rt) => rt.id === stu.routeId) ?? routes[0]!;
+    const g = guardians.find((gd) => stu.guardianIds.includes(gd.id)) ?? guardians[0]!;
+    return {
+      id: `abs_${String(idx + 1).padStart(2, "0")}`,
+      schoolId: stu.schoolId,
+      studentId: stu.id,
+      studentName: stu.fullName,
+      grade: stu.grade,
+      routeId: r.id,
+      routeName: r.name,
+      date: todayDate,
+      reason:
+        idx % 3 === 0
+          ? "Family travel"
+          : idx % 3 === 1
+            ? "Morning clinic appointment"
+            : "Parent dropping off directly",
+      reportedBy: g.name,
+      status: idx < 8 ? "reported" : "acknowledged",
+    };
+  });
+
+  // 15. Authorised pickup persons
+  const pickupPersons: PickupPerson[] = students.slice(0, 60).map((stu, idx) => ({
+    id: `pkp_${String(idx + 1).padStart(3, "0")}`,
+    studentId: stu.id,
+    name: `${pick(NIGERIAN_FIRST_NAMES, idx + 9)} ${stu.lastName}`,
+    relationship: idx % 3 === 0 ? "Aunt" : idx % 3 === 1 ? "Family Driver" : "Grandparent",
+    phone: ngPhone(3000 + idx),
+    expiresAt: idx % 4 === 0 ? new Date(now + 86400_000 * 7).toISOString() : null,
+    active: true,
+  }));
+
+  // 16. School settings
+  const schoolSettings: Record<string, SchoolSettings> = {};
+  for (const s of schools) {
+    schoolSettings[s.id] = {
+      schoolId: s.id,
+      name: s.name,
+      city: s.city,
+      address: s.address,
+      phone: s.phone,
+      email: s.email,
+      primaryColor: s.primaryColor,
+      logoText: s.logoText,
+      delayThresholdMinutes: 10,
+      geofenceRadiusMeters: 150,
+      defaultLanguage: "en",
+    };
+  }
+
   return {
     schools,
     buses,
@@ -670,6 +775,10 @@ export function createSeededDatabase(): MockDatabaseState {
     invoices,
     auditLogs,
     notifications,
+    announcements,
+    absences,
+    pickupPersons,
+    schoolSettings,
     roles,
     users,
     pricing: pricingData as PricingConfig,

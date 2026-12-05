@@ -76,3 +76,42 @@ We use a **pnpm workspace** separating shared domain packages from the Next.js a
 * **Generated Artifacts:** `apps/web/public/mockServiceWorker.js` initialized; `docs/screens.xlsx` generated with 91 screen rows from `packages/config/src/screens-registry.ts`.
 * **ESLint note:** Root workspace uses ESLint 9, while Next 14's built-in `next lint` passes ESLint 8 flags (`useEslintrc`, `extensions`). Align ESLint 8 for `next lint` or configure ESLint 9 flat config directly when setting up CI linting.
 * **Parent PWA `<200 KB` note for Phase 2:** Currently `@busride/ui`'s barrel (`index.ts`) exports `Charts` (Recharts) and `DataGrid` alongside `AuthProvider` and `ParentShell`, bringing initial route JS to ~329 KB. In Phase 2, import `ParentShell`/`AuthProvider` from lean subpath exports and lazy-load `DevPanel` + `LiveMap` so `/p/*` stays under 200 KB gzipped.
+
+---
+
+## Phase 1 — School Admin (17 Screens)
+
+### 1. Shared Layout & RBAC Filtering
+* **`SchoolAdminShell` (`apps/web/src/components/school-shell.tsx`)** wrapped automatically via `apps/web/src/app/(school)/school/layout.tsx` filters all 14 sidebar items by `useCan(permission)`:
+  * **`school_owner`:** Full access to all 17 screens including Billing, School Settings, and Users & Roles.
+  * **`transport_head`:** Full operational access (Live Monitor, Buses, Staff, Routes, Students + CSV Import, Trips/Replay, Attendance, Alerts, Announcements, Reports), without Billing/Settings/Users.
+  * **`school_viewer`:** Read-only across operational views (write buttons hidden via `<Can>` and PII Reveal disabled).
+
+### 2. Shared Mock Router (`packages/mocks/src/mock-router.ts`)
+* Extracted all GET/POST/PATCH handlers into `mock-router.ts` so both MSW (`packages/mocks/src/handlers.ts`) and the Next.js `/v1/[...path]/route.ts` fallback share one CRUD + Trip Replay + Reports engine with zero duplication.
+
+### 3. Implemented School Admin Routes (`/school/*`)
+1. `/school/overview` — KPIs (active buses, on-time %, absences, open alerts), live map, clickable trips list
+2. `/school/live` — Full map monitor, fleet search & status filters, next-stop ETA, delay flags, link to replay
+3. `/school/buses` — Buses `DataGrid` + Add/Edit drawer (assign driver, attendant, route, capacity, status)
+4. `/school/staff` — Drivers & Attendants tabs with masked PII (`MaskedField`) and compliance bars
+5. `/school/routes` — Routes cards + Create Route modal
+6. `/school/routes/[id]` — Interactive route map preview, drag-and-drop & keyboard stop reordering, time editing, student stop assignment
+7. `/school/students` — 600+ row virtualized `DataGrid`, route/class/stop filters, Add Student modal, and 4-step **CSV Import Wizard** (`Stepper` upload → column map → validation → bulk import)
+8. `/school/students/[id]` — Student profile, assigned bus/stop, masked guardian contacts, absence history, authorised pickup persons
+9. `/school/trips` — 90-day trip archive with date/bus/route filters and boarding compliance
+10. `/school/trips/[id]` — **Trip Replay** with Play/Pause/Restart, `1x`/`2x`/`4x` speed, scrub slider, live moving marker, event timeline, and Recharts speed chart
+11. `/school/attendance` — Daily boarding status selector + Parent-reported absences acknowledgment
+12. `/school/alerts` — SOS-pinned incident queue with Acknowledge, Resolve, and Dispatch Notes drawer
+13. `/school/announcements` — Compose immediate or scheduled notices (all / route / class) + delivery stats
+14. `/school/reports` — Weekly/Monthly toggle, Recharts trend & bar charts, CSV export & Print/PDF
+15. `/school/billing` — Current plan from `pricing.mock.json`, payment method placeholder, invoices `DataGrid`
+16. `/school/settings` — Profile, branding monogram & color picker, delay/geofence thresholds, default language
+17. `/school/users` — Staff invites, role assignment, and typed `DISABLE` `ConfirmDialog`
+
+### 4. Phase 1 Polish, UX & Localization Upgrades
+* **5-Language Localization (`en`, `pcm`, `ha`, `yo`, `ig`)**: Wired `useTranslation()` and localized relative ping/date/currency formatters across all 17 School Admin screens (`552`+ balanced keys per locale) and marked all `sch-*` rows `translationsWired: true` in `screens-registry.ts`.
+* **Live Monitor Top Selector**: Moved **Active Fleet** above `LiveMap` in `/school/live` so dispatchers can pick a bus first and scroll to inspect its route/telemetry.
+* **Collapsible & Resizable Sidebar (`AdminShell`)**: Added desktop collapse toggle (`76px` compact icon rail) and drag-to-resize right-border handle (`200px–400px`) persisted in `localStorage`.
+* **Theme-Aware Slim Scrollbars & Sticky Navbars**: Styled page and nested pill scrollbars across light/dark modes in `tokens.css`; used `overflow-x-clip` across page/shell containers so `sticky top-0` navbars stay pinned without horizontal mobile overflow at `360px`.
+* **Confirmation Dialogs, Dismissible Toasts & Undo Flows**: Enabled toast `×` close buttons, added `ConfirmDialog` prompts + 6-second **Undo** action toasts (`showUndoToast`), and wired `DELETE` + `POST /v1/restore` snapshot recovery across buses, drivers/attendants, routes, route stops, students, announcements, and disabled users.

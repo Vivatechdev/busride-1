@@ -46,13 +46,19 @@ export default function PlatformOverviewPage() {
     <AdminShell
       surfaceLabel={t("platformOverview.surfaceLabel")}
       navItems={platformNav}
-      renderLink={(item, className, onClick) => {
+      renderLink={(item, className, onClick, collapsed) => {
         const Icon = item.icon;
         return (
-          <Link href={item.href} className={className} onClick={onClick}>
-            <span className="flex items-center gap-2.5">
-              <Icon className="h-4 w-4" />
-              <span>{item.label}</span>
+          <Link
+            href={item.href}
+            className={className}
+            onClick={onClick}
+            title={collapsed ? item.label : undefined}
+            aria-label={collapsed ? item.label : undefined}
+          >
+            <span className="flex min-w-0 items-center gap-2.5">
+              <Icon className="h-4 w-4 shrink-0" />
+              {!collapsed && <span className="truncate">{item.label}</span>}
             </span>
           </Link>
         );
@@ -112,11 +118,11 @@ export default function PlatformOverviewPage() {
             </div>
 
             <div className="grid gap-6 lg:grid-cols-3">
-              <div className="lg:col-span-2">
-                <LiveMap buses={buses} heightClass="h-[380px]" />
+              <div className="min-w-0 lg:col-span-2">
+                <LiveMap buses={buses} heightClass="h-[340px] sm:h-[380px]" />
               </div>
 
-              <Card>
+              <Card className="min-w-0">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-base">
                     <Activity className="h-4 w-4 text-primary" />

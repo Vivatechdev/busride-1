@@ -42,7 +42,9 @@ export interface ListQueryParams {
   q?: string;
   status?: string;
   schoolId?: string;
+  routeId?: string;
   role?: string;
+  date?: string;
   page?: number;
   pageSize?: number;
   sort?: string;
@@ -255,6 +257,7 @@ export interface Incident {
   title: string;
   description: string;
   assigneeName: string | null;
+  notes?: string;
   createdAt: string;
 }
 
@@ -336,3 +339,97 @@ export interface PricingConfig {
 }
 
 export type SimulatorTriggerAction = "delay" | "silent" | "stale" | "early_end" | "recover";
+
+export interface Announcement {
+  id: string;
+  schoolId: string;
+  title: string;
+  body: string;
+  audience: "all" | "route" | "grade";
+  audienceTarget: string;
+  status: "sent" | "scheduled";
+  scheduledAt: string;
+  deliveredCount: number;
+  readCount: number;
+  createdAt: string;
+}
+
+export interface PickupPerson {
+  id: string;
+  studentId: string;
+  name: string;
+  relationship: string;
+  phone: string;
+  expiresAt: string | null;
+  active: boolean;
+}
+
+export interface AbsenceRecord {
+  id: string;
+  schoolId: string;
+  studentId: string;
+  studentName: string;
+  grade: string;
+  routeId: string;
+  routeName: string;
+  date: string;
+  reason: string;
+  reportedBy: string;
+  status: "reported" | "acknowledged";
+}
+
+export interface StudentDetailResponse {
+  student: Student;
+  guardians: Guardian[];
+  route: Route | null;
+  stop: RouteStop | null;
+  bus: Bus | null;
+  absences: AbsenceRecord[];
+  pickupPersons: PickupPerson[];
+}
+
+export interface TripReplayDetail {
+  trip: Trip;
+  route: Route | null;
+  pings: TripPing[];
+  events: TripEvent[];
+}
+
+export interface SchoolSettings {
+  schoolId: string;
+  name: string;
+  city: string;
+  address: string;
+  phone: string;
+  email: string;
+  primaryColor: string;
+  logoText: string;
+  delayThresholdMinutes: number;
+  geofenceRadiusMeters: number;
+  defaultLanguage: "en" | "pcm" | "ha" | "yo" | "ig";
+}
+
+export interface SchoolReportsSummary {
+  kpis: {
+    avgOnTimePct: number;
+    callsAvoidedTotal: number;
+    parentActivationPct: number;
+    activeRiders: number;
+  };
+  series: Array<{
+    period: string;
+    onTimePct: number;
+    callsAvoided: number;
+    parentActivationPct: number;
+  }>;
+}
+
+export interface ImportStudentRowInput {
+  firstName: string;
+  lastName: string;
+  grade: string;
+  routeId: string;
+  stopId: string;
+  guardianName: string;
+  guardianPhone: string;
+}

@@ -15,7 +15,7 @@ import {
   Settings,
 } from "lucide-react";
 import { useLiveBuses } from "@busride/api-client";
-import { formatMinutesAgo, useTranslation } from "@busride/i18n";
+import { formatRelativePing, useTranslation } from "@busride/i18n";
 import {
   Badge,
   Card,
@@ -40,7 +40,7 @@ function ParentHomeContent() {
 
   const buses = liveRes?.data ?? [];
   const childBus = buses[0] ?? null;
-  const freshness = childBus ? formatMinutesAgo(childBus.lastPingAt) : null;
+  const freshness = childBus ? formatRelativePing(childBus.lastPingAt, t) : null;
   const effectiveStatus =
     childBus && freshness?.isStale && childBus.status === "on_time"
       ? "stale"
@@ -100,10 +100,10 @@ function ParentHomeContent() {
         >
           {activeTab === "live" ? (
             <div className="grid gap-6 lg:grid-cols-12">
-              <div className="lg:col-span-8">
-                <LiveMap buses={childBus ? [childBus] : []} heightClass="h-[420px] lg:h-[520px]" />
+              <div className="min-w-0 lg:col-span-8">
+                <LiveMap buses={childBus ? [childBus] : []} heightClass="h-[360px] sm:h-[420px] lg:h-[520px]" />
               </div>
-              <Card className="lg:col-span-4">
+              <Card className="min-w-0 lg:col-span-4">
                 <CardHeader>
                   <div className="flex items-center justify-between gap-2">
                     <CardTitle className="text-base">
@@ -190,19 +190,19 @@ function ParentHomeContent() {
             </div>
           ) : (
             <div className="grid gap-6 lg:grid-cols-12">
-              <div className="space-y-4 lg:col-span-5">
+              <div className="min-w-0 space-y-4 lg:col-span-5">
                 <Card>
                   <CardHeader>
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-2.5">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
                           <Bus className="h-5 w-5" />
                         </div>
-                        <div>
-                          <CardTitle className="text-base">
+                        <div className="min-w-0">
+                          <CardTitle className="truncate text-base">
                             {childBus?.busLabel ?? "Bus 01"} · {t("parentHome.morningPickup")}
                           </CardTitle>
-                          <CardDescription>
+                          <CardDescription className="truncate">
                             {childBus?.routeName ?? "Admiralty Way Express"}
                           </CardDescription>
                         </div>
@@ -210,7 +210,7 @@ function ParentHomeContent() {
                       <StatusPill status={effectiveStatus} />
                     </div>
                   </CardHeader>
-                  <CardContent className="grid grid-cols-3 gap-2 border-t border-border pt-3 text-xs">
+                  <CardContent className="grid grid-cols-3 gap-2 border-t border-border pt-3 text-xs [&>*]:min-w-0">
                     <div>
                       <span className="text-muted-foreground">{t("parentHome.nextStop")}</span>
                       <p className="truncate font-semibold text-foreground">
@@ -247,7 +247,7 @@ function ParentHomeContent() {
                 </Card>
               </div>
 
-              <div id="map" className="lg:col-span-7">
+              <div id="map" className="min-w-0 lg:col-span-7">
                 <LiveMap buses={childBus ? [childBus] : []} heightClass="h-[300px] lg:h-[440px]" />
               </div>
             </div>

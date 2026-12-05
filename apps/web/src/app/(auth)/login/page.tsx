@@ -40,20 +40,20 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <div className="w-full max-w-4xl space-y-6">
+    <div className="flex min-h-screen w-full items-center justify-center overflow-x-clip bg-background p-4">
+      <div className="w-full max-w-4xl min-w-0 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link href="/">
+          <Link href="/" className="shrink-0">
             <BusRideLogo />
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2 py-1.5">
-              <Globe className="h-3.5 w-3.5 text-muted-foreground" />
+              <Globe className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
               <select
                 aria-label={t("common.language")}
                 value={i18n.language}
                 onChange={(e) => void i18n.changeLanguage(e.target.value)}
-                className="bg-transparent text-xs font-medium text-foreground focus:outline-none"
+                className="max-w-[96px] truncate bg-transparent text-xs font-medium text-foreground focus:outline-none sm:max-w-none"
               >
                 {SUPPORTED_LOCALES.map((loc) => (
                   <option key={loc.code} value={loc.code} className="bg-surface text-foreground">
@@ -78,7 +78,7 @@ export default function LoginPage() {
 
         <div className="grid gap-6 md:grid-cols-5">
           {/* Phone OTP Sign In */}
-          <Card className="md:col-span-2">
+          <Card className="min-w-0 md:col-span-2">
             <CardHeader>
               <CardTitle>{t("auth.signInTitle")}</CardTitle>
               <CardDescription>{t("auth.signInSubtitle")}</CardDescription>
@@ -104,7 +104,7 @@ export default function LoginPage() {
           </Card>
 
           {/* Workspace Access Switcher */}
-          <Card className="md:col-span-3">
+          <Card className="min-w-0 md:col-span-3">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <ShieldCheck className="h-5 w-5 text-primary" />

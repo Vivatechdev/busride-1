@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Bus as BusIcon, MapPin, Navigation, Radio } from "lucide-react";
 import { appEnv, type BusLiveStatus, type LiveBusPosition } from "@busride/api-client";
-import { formatMinutesAgo, useTranslation } from "@busride/i18n";
+import { formatMinutesAgo, formatRelativePing, useTranslation } from "@busride/i18n";
 import { cn } from "../lib/utils";
 import { StatusPill } from "./primitives";
 
@@ -310,7 +310,7 @@ export function LiveMap({
     };
   }, [buses, mapReady, onSelectBus, showRouteLines, useClustering]);
 
-  const selectedFreshness = selectedBus ? formatMinutesAgo(selectedBus.lastPingAt) : null;
+  const selectedFreshness = selectedBus ? formatRelativePing(selectedBus.lastPingAt, t) : null;
   const selectedEffectiveStatus: BusLiveStatus | null = selectedBus
     ? selectedFreshness?.isStale && selectedBus.status === "on_time"
       ? "stale"
@@ -375,7 +375,7 @@ export function LiveMap({
             <StatusPill status={selectedEffectiveStatus} />
           </div>
 
-          <div className="mt-3 grid grid-cols-3 gap-2 border-t border-border pt-2.5 text-xs">
+          <div className="mt-3 grid grid-cols-3 gap-2 border-t border-border pt-2.5 text-xs [&>*]:min-w-0">
             <div>
               <span className="text-muted-foreground">{t("map.nextStop")}</span>
               <p className="truncate font-semibold text-foreground">{selectedBus.nextStopName}</p>
