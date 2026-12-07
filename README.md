@@ -12,7 +12,21 @@ corepack pnpm install
 corepack pnpm dev
 ```
 
-Open `http://localhost:3000` (Phase 0 Hub) or `http://localhost:3000/kitchen-sink`.
+Open `http://localhost:3000` (landing), `http://localhost:3000/school` (Phase 1 School Admin), `http://localhost:3000/p/home` (Phase 2 Parent PWA), or `http://localhost:3000/p/t/trk_demo_amara` (no-login Parent live tracking link).
+
+## Vercel Deployment (Monorepo)
+
+Deploy straight from GitHub on Vercel using these project settings:
+- **Root Directory:** leave empty (repository root) or point Framework Preset to **Next.js** at `apps/web`
+- **Build Command:** `corepack pnpm --filter @busride/web build`
+- **Output Directory:** `apps/web/.next`
+- **Install Command:** `corepack pnpm install`
+- **Required Env (demo/mock mode):** `NEXT_PUBLIC_USE_MOCKS=true` (set to `false` + `NEXT_PUBLIC_API_BASE_URL` when connecting your live API)
+
+## Implemented Surfaces
+
+- **Phase 1 — School Admin Dashboard (17 screens, `/school/*`):** Live fleet map, fleet buses, drivers & attendants, routes & ordered stops with map preview, 600+ row virtualized students + CSV Import Wizard, 90-day trips + interactive Trip Replay, daily attendance + parent absence sync, SOS alerts queue, announcements, analytics reports + CSV/Print export, billing, school branding & thresholds, and staff roles.
+- **Phase 2 — Parent PWA (11 screens, `/p/*`):** Installable mobile-first PWA (`manifest.webmanifest` + offline service worker), unauthenticated `/p/t/[token]` caregiver live link (`trk_demo_amara`, `trk_demo_sibling`), phone OTP login (`/p/login`), multi-child home (`/p/home`), lazy-loaded live map (`/p/track/[childId]`), trip history (`/p/history`), alerts feed (`/p/alerts`), multi-day absence reporting (`/p/absence`), pickup persons & share links (`/p/pickup`), rotating QR/OTP drop-off pass (`/p/pass/[childId]`), school announcements (`/p/announcements`), and notification/language preferences (`/p/settings`).
 
 ## Scripts
 

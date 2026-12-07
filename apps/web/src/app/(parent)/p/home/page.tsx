@@ -4,257 +4,256 @@ import React, { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
+  ArrowRight,
   Bell,
   Bus,
-  Check,
+  CalendarX2,
   CheckCircle2,
-  Clock,
-  Home,
+  History,
   MapPin,
+  Megaphone,
   Navigation,
+  QrCode,
   Settings,
+  Users,
 } from "lucide-react";
-import { useLiveBuses } from "@busride/api-client";
-import { formatRelativePing, useTranslation } from "@busride/i18n";
+import { useParentAlerts, useParentChildren } from "@busride/api-client";
+import { formatRelativePing, formatTimeOnly, useTranslation } from "@busride/i18n";
 import {
   Badge,
+  Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-  LiveMap,
   LoadingState,
-  ParentShell,
   RouteGuard,
   ScreenStateBoundary,
   StatusPill,
-  type NavItem,
-} from "@busride/ui";
+} from "@busride/ui/parent-ui";
+import { ParentAppShell } from "@/components/parent-shell";
 
 function ParentHomeContent() {
   const searchParams = useSearchParams();
   const activeTab = searchParams.get("tab") ?? "home";
-  const { t } = useTranslation();
-  const { data: liveRes, isLoading, isError, refetch } = useLiveBuses();
+  const { t, i18n } = useTranslation();
+  const { data: childrenRes, isLoading, isError, refetch } = useParentChildren("grd_001");
+  const { data: alertsRes } = useParentAlerts();
 
-  const buses = liveRes?.data ?? [];
-  const childBus = buses[0] ?? null;
-  const freshness = childBus ? formatRelativePing(childBus.lastPingAt, t) : null;
-  const effectiveStatus =
-    childBus && freshness?.isStale && childBus.status === "on_time"
-      ? "stale"
-      : childBus?.status ?? "on_time";
-
-  const nextStopIndex = childBus
-    ? Math.max(
-        0,
-        childBus.stops.findIndex((s) => s.name === childBus.nextStopName),
-      )
-    : 1;
-
-  const parentNav: NavItem[] = [
-    { href: "/p/home", label: t("nav.parent.home"), icon: Home, active: activeTab === "home" },
-    { href: "/p/home?tab=live", label: t("nav.parent.track"), icon: MapPin, active: activeTab === "live" },
-    { href: "/login", label: t("nav.parent.access"), icon: Clock },
-    { href: "/p/home?tab=alerts", label: t("nav.parent.alerts"), icon: Bell, active: activeTab === "alerts" },
-    { href: "/", label: t("nav.parent.portal"), icon: Settings },
-  ];
-
-  const sampleAlerts = [
-    {
-      id: "alrt-1",
-      title: t("parentHome.update1Label"),
-      body: t("parentHome.update1Body"),
-      time: "07:05",
-      unread: true,
-    },
-    {
-      id: "alrt-2",
-      title: t("parentHome.update2Label"),
-      body: t("parentHome.update2Body"),
-      time: "07:12",
-      unread: false,
-    },
-  ];
+  const children = childrenRes?.data ?? [];
+  const alerts = (alertsRes?.data ?? []).slice(0, 4);
 
   return (
-    <ParentShell
-      schoolName="Lekki Heights Preparatory"
-      navItems={parentNav}
-      renderLink={(item, className) => {
-        const Icon = item.icon;
-        return (
-          <Link href={item.href} className={className}>
-            <Icon className="h-5 w-5" />
-            <span>{item.label}</span>
-          </Link>
-        );
-      }}
-    >
+    <ParentAppShell>
       <RouteGuard permission="parent:home:view">
         <ScreenStateBoundary
           isLoading={isLoading}
           isError={isError}
+          isEmpty={children.length === 0}
           onRetry={() => void refetch()}
         >
-          {activeTab === "live" ? (
-            <div className="grid gap-6 lg:grid-cols-12">
-              <div className="min-w-0 lg:col-span-8">
-                <LiveMap buses={childBus ? [childBus] : []} heightClass="h-[360px] sm:h-[420px] lg:h-[520px]" />
-              </div>
-              <Card className="min-w-0 lg:col-span-4">
-                <CardHeader>
-                  <div className="flex items-center justify-between gap-2">
-                    <CardTitle className="text-base">
-                      {childBus?.busLabel ?? "Bus 01"}
-                    </CardTitle>
-                    <StatusPill status={effectiveStatus} />
-                  </div>
-                  <CardDescription>{childBus?.routeName ?? "Admiralty Way Express"}</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-2 rounded-xl bg-surface-subtle p-3 text-xs">
-                    <div>
-                      <span className="text-muted-foreground">{t("parentHome.arrivingIn")}</span>
-                      <p className="font-mono text-sm font-extrabold text-primary">
-                        {childBus ? `${childBus.etaMinutes} min` : "—"}
-                      </p>
-                    </div>
-                    <div>
-                      <span className="text-muted-foreground">{t("parentHome.updated")}</span>
-                      <p className="font-semibold text-foreground">
-                        {freshness?.label ?? t("common.justNow")}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-3">
-                    {(childBus?.stops ?? []).slice(0, 6).map((stop, idx) => {
-                      const isDone = effectiveStatus === "completed" || idx < nextStopIndex;
-                      const isCurrent = effectiveStatus !== "completed" && idx === nextStopIndex;
-                      return (
-                        <div key={stop.id} className="flex items-center justify-between text-xs">
-                          <span className="flex items-center gap-2 font-medium text-foreground">
-                            <span
-                              className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${
-                                isDone
-                                  ? "bg-status-ontime text-white"
-                                  : isCurrent
-                                    ? "bg-primary text-white"
-                                    : "border border-border text-muted-foreground"
-                              }`}
-                            >
-                              {isDone ? <Check className="h-3 w-3" /> : idx + 1}
-                            </span>
-                            <span className={isCurrent ? "font-bold text-foreground" : "text-muted-foreground"}>
-                              {stop.name}
-                            </span>
-                          </span>
-                          <span className="font-mono text-muted-foreground">{stop.scheduledTime}</span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </CardContent>
-              </Card>
+          <div className="space-y-6">
+            <div>
+              <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
+                {t("parentHome.welcomeTitle")}
+              </h1>
+              <p className="text-sm text-muted-foreground">{t("parentHome.welcomeSubtitle")}</p>
             </div>
-          ) : activeTab === "alerts" ? (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h1 className="text-xl font-extrabold text-foreground">
-                  {t("parentHome.todaysUpdates")}
-                </h1>
-                <Badge variant="soft">{sampleAlerts.length}</Badge>
-              </div>
-              <div className="grid gap-3 md:grid-cols-2">
-                {sampleAlerts.map((alert) => (
-                  <Card key={alert.id}>
-                    <CardContent className="flex items-start gap-3 p-4">
-                      <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
-                        <CheckCircle2 className="h-4 w-4" />
-                      </div>
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="text-sm font-bold text-foreground">{alert.title}</p>
-                          <span className="font-mono text-[11px] text-muted-foreground">
-                            {alert.time}
-                          </span>
+
+            {/* Child Summary Cards */}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 [&>*]:min-w-0">
+              {children.map((item) => {
+                const { student, school, route, stop, bus, activeTrip } = item;
+                const freshness = activeTrip
+                  ? formatRelativePing(activeTrip.lastPingAt, t)
+                  : null;
+                const effectiveStatus =
+                  activeTrip && freshness?.isStale && activeTrip.status === "on_time"
+                    ? "stale"
+                    : activeTrip?.status ?? "completed";
+
+                return (
+                  <Card key={student.id} className="flex min-w-0 flex-col justify-between overflow-hidden shadow-soft">
+                    <CardHeader className="pb-3">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                            <Bus className="h-5 w-5" />
+                          </div>
+                          <div className="min-w-0">
+                            <CardTitle className="truncate text-base">{student.fullName}</CardTitle>
+                            <CardDescription className="truncate">
+                              {student.grade} · {school.name}
+                            </CardDescription>
+                          </div>
                         </div>
-                        <p className="text-xs text-muted-foreground">{alert.body}</p>
+                        <div className="flex items-center gap-1.5">
+                          <Badge variant={student.attendanceToday === "absent" ? "danger" : "soft"}>
+                            {t(`status.${student.attendanceToday}`)}
+                          </Badge>
+                          {activeTrip && <StatusPill status={effectiveStatus} />}
+                        </div>
+                      </div>
+                    </CardHeader>
+
+                    <CardContent className="space-y-4 text-xs">
+                      <div className="grid grid-cols-3 gap-2 rounded-xl bg-surface-subtle p-3 [&>*]:min-w-0">
+                        <div>
+                          <span className="text-muted-foreground">{t("parentHome.nextStop")}</span>
+                          <p className="truncate font-semibold text-foreground">
+                            {activeTrip?.nextStopName ?? stop?.name ?? "—"}
+                          </p>
+                        </div>
+                        <div>
+                          <span className="text-muted-foreground">{t("parentHome.arrivingIn")}</span>
+                          <p className="font-mono text-sm font-extrabold text-primary">
+                            {activeTrip ? `${activeTrip.etaMinutes} min` : "—"}
+                          </p>
+                        </div>
+                        <div>
+                          <span className="text-muted-foreground">{t("parentHome.updated")}</span>
+                          <p className="flex items-center gap-1 truncate font-semibold text-foreground">
+                            <Navigation className="h-3 w-3 shrink-0 text-primary" />
+                            {freshness?.label ?? t("parentHome.noTripActive")}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-muted-foreground">
+                        <span className="truncate">
+                          {t("parentHome.boardedOn")}:{" "}
+                          <strong className="text-foreground">
+                            {bus ? `${bus.label} · ${bus.plateNumber}` : route?.code ?? "—"}
+                          </strong>
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                        <Button className="min-h-[44px]" size="sm" asChild>
+                          <Link href={`/p/track/${student.id}`}>
+                            <MapPin className="h-4 w-4" />
+                            {t("parentHome.liveMapBtn")}
+                          </Link>
+                        </Button>
+                        <Button variant="outline" className="min-h-[44px]" size="sm" asChild>
+                          <Link href={`/p/pass/${student.id}`}>
+                            <QrCode className="h-4 w-4 text-primary" />
+                            {t("parentHome.dropoffPassBtn")}
+                          </Link>
+                        </Button>
+                        <Button variant="soft" className="min-h-[44px]" size="sm" asChild>
+                          <Link href={`/p/absence?childId=${student.id}`}>
+                            <CalendarX2 className="h-4 w-4" />
+                            {t("parentHome.reportAbsenceBtn")}
+                          </Link>
+                        </Button>
                       </div>
                     </CardContent>
                   </Card>
-                ))}
-              </div>
+                );
+              })}
             </div>
-          ) : (
+
+            {/* Today's Alerts + Quick Navigation */}
             <div className="grid gap-6 lg:grid-cols-12">
-              <div className="min-w-0 space-y-4 lg:col-span-5">
-                <Card>
-                  <CardHeader>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex min-w-0 items-center gap-2.5">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
-                          <Bus className="h-5 w-5" />
+              <Card className="min-w-0 lg:col-span-7" id="alerts">
+                <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
+                  <div>
+                    <CardTitle className="flex items-center gap-2 text-base">
+                      <Bell className="h-4 w-4 text-primary" />
+                      {t("parentHome.todaysUpdates")}
+                    </CardTitle>
+                  </div>
+                  <Link
+                    href="/p/alerts"
+                    className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                  >
+                    {t("parentHome.seeAllAlerts")}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </CardHeader>
+                <CardContent className="space-y-2.5 text-xs">
+                  {alerts.map((al) => (
+                    <div
+                      key={al.id}
+                      className={`flex items-start gap-3 rounded-xl border p-3 ${
+                        al.read
+                          ? "border-border bg-surface-subtle"
+                          : "border-primary/30 bg-primary-soft/60"
+                      }`}
+                    >
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="truncate font-bold text-foreground">{al.title}</p>
+                          <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
+                            {formatTimeOnly(al.createdAt, undefined, i18n.language)}
+                          </span>
                         </div>
-                        <div className="min-w-0">
-                          <CardTitle className="truncate text-base">
-                            {childBus?.busLabel ?? "Bus 01"} · {t("parentHome.morningPickup")}
-                          </CardTitle>
-                          <CardDescription className="truncate">
-                            {childBus?.routeName ?? "Admiralty Way Express"}
-                          </CardDescription>
-                        </div>
+                        <p className="mt-0.5 text-muted-foreground">{al.body}</p>
                       </div>
-                      <StatusPill status={effectiveStatus} />
                     </div>
-                  </CardHeader>
-                  <CardContent className="grid grid-cols-3 gap-2 border-t border-border pt-3 text-xs [&>*]:min-w-0">
-                    <div>
-                      <span className="text-muted-foreground">{t("parentHome.nextStop")}</span>
-                      <p className="truncate font-semibold text-foreground">
-                        {childBus?.nextStopName ?? "Chevron Stop 3"}
-                      </p>
-                    </div>
-                    <div>
-                      <span className="text-muted-foreground">{t("parentHome.arrivingIn")}</span>
-                      <p className="font-mono text-sm font-extrabold text-primary">
-                        {childBus ? `${childBus.etaMinutes} min` : "—"}
-                      </p>
-                    </div>
-                    <div>
-                      <span className="text-muted-foreground">{t("parentHome.updated")}</span>
-                      <p className="flex items-center gap-1 font-semibold text-foreground">
-                        <Navigation className="h-3 w-3 text-primary" />
-                        {freshness?.label ?? t("common.justNow")}
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
+                  ))}
+                </CardContent>
+              </Card>
 
-                <Card id="alerts">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-sm">{t("parentHome.todaysUpdates")}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-2 text-xs text-muted-foreground">
-                    {sampleAlerts.map((alert) => (
-                      <div key={alert.id} className="rounded-xl bg-surface-subtle p-3">
-                        <strong className="text-foreground">{alert.title}</strong> {alert.body}
-                      </div>
-                    ))}
-                  </CardContent>
-                </Card>
-              </div>
-
-              <div id="map" className="min-w-0 lg:col-span-7">
-                <LiveMap buses={childBus ? [childBus] : []} heightClass="h-[300px] lg:h-[440px]" />
-              </div>
+              <Card className="min-w-0 lg:col-span-5">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base">{t("parentHome.quickLinksTitle")}</CardTitle>
+                </CardHeader>
+                <CardContent className="grid grid-cols-1 gap-2.5 text-sm">
+                  <Button variant="outline" className="min-h-[44px] justify-between" asChild>
+                    <Link href="/p/history">
+                      <span className="flex items-center gap-2">
+                        <History className="h-4 w-4 text-primary" />
+                        {t("parentHome.tripHistoryLink")}
+                      </span>
+                      <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                    </Link>
+                  </Button>
+                  <Button variant="outline" className="min-h-[44px] justify-between" asChild>
+                    <Link href="/p/pickup">
+                      <span className="flex items-center gap-2">
+                        <Users className="h-4 w-4 text-primary" />
+                        {t("parentHome.pickupPersonsLink")}
+                      </span>
+                      <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                    </Link>
+                  </Button>
+                  <Button variant="outline" className="min-h-[44px] justify-between" asChild>
+                    <Link href="/p/announcements">
+                      <span className="flex items-center gap-2">
+                        <Megaphone className="h-4 w-4 text-primary" />
+                        {t("parentHome.announcementsLink")}
+                      </span>
+                      <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                    </Link>
+                  </Button>
+                  <Button variant="outline" className="min-h-[44px] justify-between" asChild>
+                    <Link href="/p/settings">
+                      <span className="flex items-center gap-2">
+                        <Settings className="h-4 w-4 text-primary" />
+                        {t("parentHome.settingsLink")}
+                      </span>
+                      <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                    </Link>
+                  </Button>
+                </CardContent>
+              </Card>
             </div>
-          )}
+
+            {activeTab === "alerts" && (
+              <div className="text-center text-xs text-muted-foreground">
+                <Link href="/p/alerts" className="font-semibold text-primary underline">
+                  {t("parentHome.seeAllAlerts")}
+                </Link>
+              </div>
+            )}
+          </div>
         </ScreenStateBoundary>
       </RouteGuard>
-    </ParentShell>
+    </ParentAppShell>
   );
 }
 

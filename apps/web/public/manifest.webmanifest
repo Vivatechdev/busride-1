@@ -1,0 +1,19 @@
+{
+  "name": "BusRide Parent Tracker",
+  "short_name": "BusRide",
+  "description": "Live school bus tracking, boarding alerts, drop-off passes, and absence reporting for parents.",
+  "start_url": "/p/home",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#F97316",
+  "background_color": "#FFFBF7",
+  "icons": [
+    {
+      "src": "/icons/busride-icon.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

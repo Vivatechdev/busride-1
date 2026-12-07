@@ -1,21 +1,31 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
+import { usePathname, useRouter } from "next/navigation";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { appEnv } from "@busride/api-client";
+import { appEnv, type RoleId } from "@busride/api-client";
 import { I18nextProvider, LOCALE_STORAGE_KEY, i18n } from "@busride/i18n";
 import {
   AuthProvider,
-  DevPanel,
   ThemeProvider,
   Toaster,
   getHomeRouteForRole,
-} from "@busride/ui";
-import type { RoleId } from "@busride/api-client";
+} from "@busride/ui/parent-ui";
+
+const DevPanel = dynamic(
+  () => import("@busride/ui/dev-panel").then((mod) => mod.DevPanel),
+  { ssr: false },
+);
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const hasParentBottomNav = Boolean(
+    pathname?.startsWith("/p/") &&
+      !pathname.startsWith("/p/login") &&
+      !pathname.startsWith("/p/t/"),
+  );
   const [mocksReady, setMocksReady] = useState(!appEnv.useMocks);
   const [queryClient] = useState(
     () =>
@@ -41,6 +51,9 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     }
 
     if (!appEnv.useMocks) {
+      if ("serviceWorker" in navigator) {
+        void navigator.serviceWorker.register("/sw-parent.js").catch(() => {});
+      }
       setMocksReady(true);
       return;
     }
@@ -81,6 +94,11 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
             {children}
             <Toaster />
             <DevPanel
+              className={
+                hasParentBottomNav
+                  ? "bottom-[4.5rem] right-3 md:bottom-4 md:right-4"
+                  : undefined
+              }
               onRoleNavigate={(role) => {
                 router.push(getHomeRouteForRole(role as RoleId));
               }}

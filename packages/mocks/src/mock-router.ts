@@ -1,17 +1,23 @@
 import type {
+  AbsenceRecord,
   Announcement,
   Attendant,
   AuthSession,
   Bus,
   Driver,
+  DropoffPassPayload,
   ImportStudentRowInput,
   Incident,
+  ParentChildSummary,
   PermissionString,
+  PickupPerson,
+  PublicTrackingPayload,
   RoleId,
   Route,
   RouteStop,
   SchoolReportsSummary,
   SchoolSettings,
+  ShareTrackingLink,
   SimulatorTriggerAction,
   Student,
   StudentDetailResponse,
@@ -340,6 +346,111 @@ export async function handleMockGet(
     };
   }
 
+  // Parent PWA endpoints
+  if (segments[0] === "track" && segments[1]) {
+    const token = segments[1];
+    const link = db.shareLinks.find((l) => l.token === token && l.active);
+    if (!link) {
+      return err(404, "LINK_NOT_FOUND", "Tracking link has expired or been revoked.");
+    }
+    if (new Date(link.expiresAt).getTime() < Date.now()) {
+      return err(410, "LINK_EXPIRED", "Tracking link has expired.");
+    }
+    const student = db.students.find((s) => s.id === link.studentId) ?? db.students[0]!;
+    const school = db.schools.find((s) => s.id === student.schoolId) ?? db.schools[0]!;
+    const route = db.routes.find((r) => r.id === student.routeId) ?? null;
+    const stop = route?.stops.find((st) => st.id === student.stopId) ?? null;
+    const liveBuses = getLiveBusPositions();
+    const liveBus =
+      liveBuses.find((b) => b.routeId === student.routeId) ??
+      liveBuses.find((b) => b.schoolId === student.schoolId) ??
+      liveBuses[0] ??
+      null;
+
+    const payload: PublicTrackingPayload = {
+      token: link.token,
+      expiresAt: link.expiresAt,
+      child: {
+        id: student.id,
+        firstName: student.firstName,
+        fullName: student.fullName,
+        grade: student.grade,
+      },
+      school: {
+        id: school.id,
+        name: school.name,
+        primaryColor: school.primaryColor,
+        logoText: school.logoText,
+        phone: school.phone,
+      },
+      stop,
+      liveBus,
+    };
+    return { status: 200, body: { data: payload } };
+  }
+
+  if (routePath === "parent/children") {
+    const guardianId = url.searchParams.get("guardianId") ?? "grd_001";
+    const guardian = db.guardians.find((g) => g.id === guardianId) ?? db.guardians[0];
+    const childIds = new Set(guardian?.studentIds ?? ["stu_001"]);
+    const liveBuses = getLiveBusPositions();
+    const children: ParentChildSummary[] = db.students
+      .filter((s) => childIds.has(s.id))
+      .map((student) => {
+        const school = db.schools.find((sc) => sc.id === student.schoolId) ?? db.schools[0]!;
+        const route = db.routes.find((r) => r.id === student.routeId) ?? null;
+        const stop = route?.stops.find((st) => st.id === student.stopId) ?? null;
+        const bus = route?.busId ? db.buses.find((b) => b.id === route.busId) ?? null : null;
+        const activeTrip =
+          liveBuses.find((lb) => lb.routeId === student.routeId) ??
+          liveBuses.find((lb) => lb.busId === bus?.id) ??
+          null;
+        return { student, school, route, stop, bus, activeTrip };
+      });
+    return { status: 200, body: { data: children } };
+  }
+
+  if (routePath === "parent/alerts") {
+    return { status: 200, body: { data: db.parentAlerts } };
+  }
+
+  if (routePath === "parent/preferences") {
+    return { status: 200, body: { data: db.parentPrefs } };
+  }
+
+  if (segments[0] === "parent" && segments[1] === "pass" && segments[2]) {
+    const student = db.students.find((s) => s.id === segments[2]) ?? db.students[0]!;
+    const school = db.schools.find((sc) => sc.id === student.schoolId) ?? db.schools[0]!;
+    const route = db.routes.find((r) => r.id === student.routeId);
+    const stop = route?.stops.find((st) => st.id === student.stopId);
+    const override = db.passOverrides[student.id];
+    const expiresAt = override?.expiresAt ?? new Date(Date.now() + 15 * 60_000).toISOString();
+    const code = override?.code ?? student.pickupCode;
+    const payload: DropoffPassPayload = {
+      studentId: student.id,
+      studentName: student.fullName,
+      grade: student.grade,
+      schoolName: school.name,
+      stopName: stop?.name ?? "Main Stop",
+      code,
+      qrPayload: `BUSRIDE:PASS:${student.id}:${code}:${expiresAt}`,
+      expiresAt,
+    };
+    return { status: 200, body: { data: payload } };
+  }
+
+  if (routePath === "pickup-persons") {
+    const studentId = url.searchParams.get("studentId") ?? "";
+    const filtered = studentId
+      ? db.pickupPersons.filter((p) => p.studentId === studentId)
+      : db.pickupPersons;
+    return { status: 200, body: { data: filtered } };
+  }
+
+  if (routePath === "share-links") {
+    return { status: 200, body: { data: db.shareLinks } };
+  }
+
   return err(404, "NOT_FOUND", `Unknown mock endpoint /v1/${routePath}`);
 }
 
@@ -568,6 +679,103 @@ export async function handleMockPost(
     return { status: 200, body: { data: { reset: true } } };
   }
 
+  if (routePath === "absences") {
+    const studentId = String(body.studentId ?? db.students[0]?.id ?? "stu_001");
+    const student = db.students.find((s) => s.id === studentId) ?? db.students[0]!;
+    const route = db.routes.find((r) => r.id === student.routeId) ?? db.routes[0]!;
+    const dates = Array.isArray(body.dates) && body.dates.length > 0
+      ? (body.dates as string[])
+      : [String(body.date ?? new Date().toISOString().slice(0, 10))];
+    const createdRecords: AbsenceRecord[] = dates.map((d, idx) => ({
+      id: `abs_${Date.now()}_${idx}`,
+      schoolId: student.schoolId,
+      studentId: student.id,
+      studentName: student.fullName,
+      grade: student.grade,
+      routeId: route.id,
+      routeName: route.name,
+      date: d,
+      reason: String(body.reason ?? "Reported by parent"),
+      reportedBy: String(body.reportedBy ?? "Tunde Okafor"),
+      status: "reported",
+    }));
+    db.absences.unshift(...createdRecords);
+    const today = new Date().toISOString().slice(0, 10);
+    if (dates.includes(today)) {
+      student.attendanceToday = "absent";
+    }
+    db.parentAlerts.unshift({
+      id: `pal_${Date.now()}`,
+      studentId: student.id,
+      studentName: student.fullName,
+      type: "announcement",
+      title: `Absence reported for ${student.firstName}`,
+      body: `School transport desk notified for ${dates.join(", ")}.`,
+      createdAt: new Date().toISOString(),
+      read: false,
+    });
+    await persistMockDb();
+    return { status: 201, body: { data: createdRecords[0] } };
+  }
+
+  if (routePath === "pickup-persons") {
+    const created: PickupPerson = {
+      id: `pkp_${Date.now()}`,
+      studentId: String(body.studentId ?? db.students[0]?.id ?? "stu_001"),
+      name: String(body.name ?? "Authorised Person"),
+      relationship: String(body.relationship ?? "Relative"),
+      phone: String(body.phone ?? "+2348030000000"),
+      expiresAt: (body.expiresAt as string | null) ?? null,
+      active: true,
+    };
+    db.pickupPersons.unshift(created);
+    await persistMockDb();
+    return { status: 201, body: { data: created } };
+  }
+
+  if (routePath === "share-links") {
+    const studentId = String(body.studentId ?? db.students[0]?.id ?? "stu_001");
+    const student = db.students.find((s) => s.id === studentId) ?? db.students[0]!;
+    const hours = Math.max(1, Number(body.hours ?? 6));
+    const token = `trk_${Math.random().toString(36).slice(2, 10)}`;
+    const created: ShareTrackingLink = {
+      id: `shr_${Date.now()}`,
+      token,
+      studentId: student.id,
+      studentName: student.fullName,
+      label: String(body.label ?? "Shared tracking link"),
+      expiresAt: new Date(Date.now() + hours * 3600_000).toISOString(),
+      active: true,
+      createdAt: new Date().toISOString(),
+    };
+    db.shareLinks.unshift(created);
+    await persistMockDb();
+    return { status: 201, body: { data: created } };
+  }
+
+  if (segments[0] === "parent" && segments[1] === "pass" && segments[2] && segments[3] === "regenerate") {
+    const student = db.students.find((s) => s.id === segments[2]) ?? db.students[0]!;
+    const school = db.schools.find((sc) => sc.id === student.schoolId) ?? db.schools[0]!;
+    const route = db.routes.find((r) => r.id === student.routeId);
+    const stop = route?.stops.find((st) => st.id === student.stopId);
+    const code = String(Math.floor(1000 + Math.random() * 8999));
+    const expiresAt = new Date(Date.now() + 15 * 60_000).toISOString();
+    db.passOverrides[student.id] = { code, expiresAt };
+    student.pickupCode = code;
+    await persistMockDb();
+    const payload: DropoffPassPayload = {
+      studentId: student.id,
+      studentName: student.fullName,
+      grade: student.grade,
+      schoolName: school.name,
+      stopName: stop?.name ?? "Main Stop",
+      code,
+      qrPayload: `BUSRIDE:PASS:${student.id}:${code}:${expiresAt}`,
+      expiresAt,
+    };
+    return { status: 200, body: { data: payload } };
+  }
+
   if (routePath === "restore") {
     const resource = String(body.resource ?? "") as
       | "buses"
@@ -575,7 +783,9 @@ export async function handleMockPost(
       | "attendants"
       | "routes"
       | "students"
-      | "announcements";
+      | "announcements"
+      | "pickup-persons"
+      | "share-links";
     const item = body.item as Record<string, unknown> | undefined;
     const allowed: Record<string, unknown[]> = {
       buses: db.buses,
@@ -584,6 +794,8 @@ export async function handleMockPost(
       routes: db.routes,
       students: db.students,
       announcements: db.announcements,
+      "pickup-persons": db.pickupPersons,
+      "share-links": db.shareLinks,
     };
     const collection = allowed[resource];
     if (!collection || !item || typeof item.id !== "string") {
@@ -695,6 +907,27 @@ export async function handleMockPatch(
     return { status: 200, body: { data: user } };
   }
 
+  if (segments[0] === "parent" && segments[1] === "alerts" && segments[2]) {
+    if (segments[2] === "mark-all-read") {
+      db.parentAlerts.forEach((a) => {
+        a.read = true;
+      });
+      await persistMockDb();
+      return { status: 200, body: { data: db.parentAlerts } };
+    }
+    const alert = db.parentAlerts.find((a) => a.id === segments[2]);
+    if (!alert) return err(404, "ALERT_NOT_FOUND", "Alert not found.");
+    alert.read = typeof body.read === "boolean" ? body.read : true;
+    await persistMockDb();
+    return { status: 200, body: { data: alert } };
+  }
+
+  if (segments[0] === "parent" && segments[1] === "preferences") {
+    Object.assign(db.parentPrefs, body);
+    await persistMockDb();
+    return { status: 200, body: { data: db.parentPrefs } };
+  }
+
   return err(404, "NOT_FOUND", "Unknown mock PATCH endpoint.");
 }
 
@@ -714,6 +947,8 @@ export async function handleMockDelete(
     routes: db.routes,
     students: db.students,
     announcements: db.announcements,
+    "pickup-persons": db.pickupPersons,
+    "share-links": db.shareLinks,
   };
 
   const list = collections[resource];

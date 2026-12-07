@@ -8,14 +8,20 @@ import type {
   AuthSession,
   Bus,
   Driver,
+  DropoffPassPayload,
   ImportStudentRowInput,
   Incident,
   Invoice,
   ListQueryParams,
   LiveBusPosition,
   PaginatedResponse,
+  ParentAlertItem,
+  ParentChildSummary,
+  ParentNotificationPrefs,
   PermissionString,
+  PickupPerson,
   PricingConfig,
+  PublicTrackingPayload,
   RoleDefinition,
   RoleId,
   Route,
@@ -23,6 +29,7 @@ import type {
   School,
   SchoolReportsSummary,
   SchoolSettings,
+  ShareTrackingLink,
   SimulatorTriggerAction,
   SingleResponse,
   Student,
@@ -530,7 +537,9 @@ export type DeletableResource =
   | "attendants"
   | "routes"
   | "students"
-  | "announcements";
+  | "announcements"
+  | "pickup-persons"
+  | "share-links";
 
 export function useDeleteRecord(resource: DeletableResource) {
   const qc = useQueryClient();
@@ -555,6 +564,167 @@ export function useRestoreRecord(resource: DeletableResource) {
       }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: [resource] });
+    },
+  });
+}
+
+// Parent PWA hooks
+export function usePublicTracking(token: string) {
+  return useQuery({
+    queryKey: ["public-tracking", token],
+    queryFn: () => apiFetch<SingleResponse<PublicTrackingPayload>>(`/v1/track/${token}`),
+    enabled: Boolean(token),
+    refetchInterval: 5000,
+    retry: false,
+  });
+}
+
+export function useParentChildren(guardianId = "grd_001") {
+  return useQuery({
+    queryKey: ["parent-children", guardianId],
+    queryFn: () =>
+      apiFetch<SingleResponse<ParentChildSummary[]>>(
+        `/v1/parent/children?guardianId=${encodeURIComponent(guardianId)}`,
+      ),
+    refetchInterval: 5000,
+  });
+}
+
+export function useParentAlerts() {
+  return useQuery({
+    queryKey: ["parent-alerts"],
+    queryFn: () => apiFetch<SingleResponse<ParentAlertItem[]>>("/v1/parent/alerts"),
+  });
+}
+
+export function useMarkParentAlertRead() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: { id: string; read?: boolean }) =>
+      apiFetch<SingleResponse<ParentAlertItem | ParentAlertItem[]>>(
+        `/v1/parent/alerts/${payload.id}`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({ read: payload.read ?? true }),
+        },
+      ),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["parent-alerts"] });
+    },
+  });
+}
+
+export function useCreateAbsence() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: {
+      studentId: string;
+      dates: string[];
+      reason: string;
+      reportedBy?: string;
+    }) =>
+      apiFetch<SingleResponse<AbsenceRecord>>("/v1/absences", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["absences"] });
+      void qc.invalidateQueries({ queryKey: ["parent-children"] });
+      void qc.invalidateQueries({ queryKey: ["parent-alerts"] });
+      void qc.invalidateQueries({ queryKey: ["students"] });
+    },
+  });
+}
+
+export function usePickupPersons(studentId?: string) {
+  return useQuery({
+    queryKey: ["pickup-persons", studentId ?? "all"],
+    queryFn: () =>
+      apiFetch<SingleResponse<PickupPerson[]>>(
+        studentId ? `/v1/pickup-persons?studentId=${encodeURIComponent(studentId)}` : "/v1/pickup-persons",
+      ),
+  });
+}
+
+export function useCreatePickupPerson() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: {
+      studentId: string;
+      name: string;
+      relationship: string;
+      phone: string;
+      expiresAt?: string | null;
+    }) =>
+      apiFetch<SingleResponse<PickupPerson>>("/v1/pickup-persons", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["pickup-persons"] });
+    },
+  });
+}
+
+export function useShareLinks() {
+  return useQuery({
+    queryKey: ["share-links"],
+    queryFn: () => apiFetch<SingleResponse<ShareTrackingLink[]>>("/v1/share-links"),
+  });
+}
+
+export function useCreateShareLink() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: { studentId: string; label: string; hours: number }) =>
+      apiFetch<SingleResponse<ShareTrackingLink>>("/v1/share-links", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["share-links"] });
+    },
+  });
+}
+
+export function useDropoffPass(childId: string) {
+  return useQuery({
+    queryKey: ["dropoff-pass", childId],
+    queryFn: () => apiFetch<SingleResponse<DropoffPassPayload>>(`/v1/parent/pass/${childId}`),
+    enabled: Boolean(childId),
+  });
+}
+
+export function useRegenerateDropoffPass() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (childId: string) =>
+      apiFetch<SingleResponse<DropoffPassPayload>>(`/v1/parent/pass/${childId}/regenerate`, {
+        method: "POST",
+      }),
+    onSuccess: (res, childId) => {
+      qc.setQueryData(["dropoff-pass", childId], res);
+    },
+  });
+}
+
+export function useParentPreferences() {
+  return useQuery({
+    queryKey: ["parent-preferences"],
+    queryFn: () => apiFetch<SingleResponse<ParentNotificationPrefs>>("/v1/parent/preferences"),
+  });
+}
+
+export function useUpdateParentPreferences() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (patch: Partial<ParentNotificationPrefs>) =>
+      apiFetch<SingleResponse<ParentNotificationPrefs>>("/v1/parent/preferences", {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      }),
+    onSuccess: (res) => {
+      qc.setQueryData(["parent-preferences"], res);
     },
   });
 }

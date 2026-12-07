@@ -30,8 +30,10 @@ const FORCED_STATES: Array<{ value: ForcedScreenState; label: string }> = [
 
 export function DevPanel({
   onRoleNavigate,
+  className,
 }: {
   onRoleNavigate?: (role: string) => void;
+  className?: string;
 }) {
   const [open, setOpen] = useState(false);
   const { t, i18n: activeI18n } = useTranslation();
@@ -52,12 +54,12 @@ export function DevPanel({
   };
 
   return (
-    <div className="fixed bottom-4 right-4 z-50">
+    <div className={cn("fixed bottom-4 right-4 z-50", className)}>
       {!open ? (
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="flex items-center gap-2 rounded-full border border-border bg-surface/95 px-3.5 py-2 text-xs font-semibold text-foreground shadow-elevated backdrop-blur transition hover:border-primary/50"
+          className="flex items-center gap-1.5 rounded-full border border-border bg-surface/95 px-2.5 py-1.5 text-[11px] font-semibold text-foreground shadow-elevated backdrop-blur transition hover:border-primary/50 sm:gap-2 sm:px-3.5 sm:py-2 sm:text-xs"
         >
           <span className="h-2 w-2 rounded-full bg-primary" />
           <span>
@@ -79,7 +81,7 @@ export function DevPanel({
             <ChevronDown className="h-4 w-4 text-muted-foreground" />
           </button>
 
-          <div className="max-h-[72vh] space-y-4 overflow-y-auto p-4 text-xs">
+          <div className="max-h-[64vh] space-y-4 overflow-y-auto p-4 text-xs sm:max-h-[72vh]">
             {/* Workspace Access / Role Switcher */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between font-semibold text-foreground">

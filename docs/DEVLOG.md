@@ -115,3 +115,18 @@ We use a **pnpm workspace** separating shared domain packages from the Next.js a
 * **Collapsible & Resizable Sidebar (`AdminShell`)**: Added desktop collapse toggle (`76px` compact icon rail) and drag-to-resize right-border handle (`200px–400px`) persisted in `localStorage`.
 * **Theme-Aware Slim Scrollbars & Sticky Navbars**: Styled page and nested pill scrollbars across light/dark modes in `tokens.css`; used `overflow-x-clip` across page/shell containers so `sticky top-0` navbars stay pinned without horizontal mobile overflow at `360px`.
 * **Confirmation Dialogs, Dismissible Toasts & Undo Flows**: Enabled toast `×` close buttons, added `ConfirmDialog` prompts + 6-second **Undo** action toasts (`showUndoToast`), and wired `DELETE` + `POST /v1/restore` snapshot recovery across buses, drivers/attendants, routes, route stops, students, announcements, and disabled users.
+
+### 5. Phase 2 — Parent PWA (11 Screens) + Bundle Splitting & Offline Shell
+* Built all 11 mobile-first Parent PWA screens (`360px`+ responsive, `>=44px` tap targets, per-school CSS branding `--school-brand-hsl`, 4-state UI boundaries, `RouteGuard` RBAC, and full 5-locale translations):
+  1. `/p/t/[token]` — Tokenized no-login live tracking link landing (`trk_demo_amara`, `trk_demo_sibling`), PWA install banner, stale GPS indicator
+  2. `/p/login` — Parent phone OTP sign-in with 45s resend cooldown and quick demo login
+  3. `/p/home` — Multi-child live cards, ETAs, unread alert badge, and quick action grid
+  4. `/p/track/[childId]` — Child switcher, lazy-loaded MapLibre live bus map, stop-by-stop timeline, stale/silent indicators
+  5. `/p/history` — Trip history filtered by child and date
+  6. `/p/alerts` — Chronological parent alerts feed with single-item and mark-all-read actions
+  7. `/p/absence` — Multi-day absence form synced directly to `/school/attendance` plus recent history
+  8. `/p/pickup` — Authorised pickup persons and shareable `/p/t/:token` links with Confirm + 6s Undo removal
+  9. `/p/pass/[childId]` — SVG QR + rotating 4-digit OTP pass with live countdown and Regenerate action
+  10. `/p/announcements` — School notices feed with modal reader
+  11. `/p/settings` — Profile, linked children, language/theme switchers, notification channel & lead-time controls
+* **PWA & Slim Bundle Strategy**: Added `apps/web/public/manifest.webmanifest` and `apps/web/public/sw-parent.js` (registered when `NEXT_PUBLIC_USE_MOCKS !== "true"` so MSW stays isolated), split `@busride/ui/parent-ui` & `@busride/ui/dev-panel` from heavy Recharts/DataGrid/MapLibre exports, and dynamically lazy-loaded `LiveMap` and `DevPanel`.

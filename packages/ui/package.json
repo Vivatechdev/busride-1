@@ -5,6 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./parent-ui": "./src/parent-entry.ts",
+    "./dev-panel": "./src/components/dev-panel.tsx",
     "./tokens.css": "./src/styles/tokens.css",
     "./live-map": "./src/components/live-map.tsx",
     "./charts": "./src/components/charts.tsx",

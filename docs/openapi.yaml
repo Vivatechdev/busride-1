@@ -430,14 +430,14 @@ paths:
 
   /v1/{resource}/{id}:
     delete:
-      summary: Delete a record (buses, drivers, attendants, routes, students, announcements)
+      summary: Delete a record (buses, drivers, attendants, routes, students, announcements, pickup-persons, share-links)
       parameters:
         - name: resource
           in: path
           required: true
           schema:
             type: string
-            enum: [buses, drivers, attendants, routes, students, announcements]
+            enum: [buses, drivers, attendants, routes, students, announcements, pickup-persons, share-links]
         - name: id
           in: path
           required: true
@@ -452,3 +452,108 @@ paths:
       responses:
         "200":
           description: Restored record snapshot
+
+  /v1/track/{token}:
+    get:
+      summary: Public unauthenticated live tracking payload for shareable parent/caregiver links
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Child, school branding, live bus, stops, ETA, and share link metadata
+
+  /v1/parent/children:
+    get:
+      summary: Linked children for authenticated guardian with live bus ETA and active route summary
+      responses:
+        "200":
+          description: Guardian linked children summaries
+
+  /v1/parent/alerts:
+    get:
+      summary: Guardian notification feed (ETA updates, delays, boarding/drop-off events)
+      responses:
+        "200":
+          description: Alert items with unread count
+
+  /v1/parent/alerts/{id}:
+    patch:
+      summary: Mark a single parent alert read or pass mark-all-read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Updated alert state
+
+  /v1/parent/preferences:
+    get:
+      summary: Fetch parent notification channel & lead-time preferences
+      responses:
+        "200":
+          description: Notification preferences
+    patch:
+      summary: Update parent notification channels, lead-time, or active alert window
+      responses:
+        "200":
+          description: Updated notification preferences
+
+  /v1/parent/pass/{childId}:
+    get:
+      summary: Fetch rotating QR + 4-digit OTP drop-off pass for a child
+      parameters:
+        - name: childId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Active drop-off pass payload
+
+  /v1/parent/pass/{childId}/regenerate:
+    post:
+      summary: Rotate QR token and 4-digit OTP drop-off pass immediately
+      parameters:
+        - name: childId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "201":
+          description: Rotated drop-off pass payload
+
+  /v1/absences:
+    post:
+      summary: Parent-submitted absence notice synced with /school/attendance
+      responses:
+        "201":
+          description: Created absence notice
+
+  /v1/pickup-persons:
+    get:
+      summary: List authorised pickup persons for guardian's linked children
+      responses:
+        "200":
+          description: Authorised pickup persons
+    post:
+      summary: Add an authorised pickup person
+      responses:
+        "201":
+          description: Created pickup person
+
+  /v1/share-links:
+    get:
+      summary: List time-boxed shareable tracking links for caregivers/nannies
+      responses:
+        "200":
+          description: Active share links
+    post:
+      summary: Generate a time-boxed public /p/t/:token share link
+      responses:
+        "201":
+          description: Created share link

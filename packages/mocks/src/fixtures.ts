@@ -11,6 +11,8 @@ import type {
   Invoice,
   InvoiceStatus,
   NotificationLog,
+  ParentAlertItem,
+  ParentNotificationPrefs,
   PickupPerson,
   PricingConfig,
   RoleDefinition,
@@ -19,6 +21,7 @@ import type {
   RouteStop,
   School,
   SchoolSettings,
+  ShareTrackingLink,
   Student,
   Ticket,
   Trip,
@@ -44,6 +47,10 @@ export interface MockDatabaseState {
   announcements: Announcement[];
   absences: AbsenceRecord[];
   pickupPersons: PickupPerson[];
+  shareLinks: ShareTrackingLink[];
+  parentAlerts: ParentAlertItem[];
+  parentPrefs: ParentNotificationPrefs;
+  passOverrides: Record<string, { code: string; expiresAt: string }>;
   schoolSettings: Record<string, SchoolSettings>;
   roles: RoleDefinition[];
   users: UserAccount[];
@@ -325,6 +332,11 @@ export function createSeededDatabase(): MockDatabaseState {
     const primaryGuardian = guardians[sIdx % 520]!; // Allows multiple children on first 520 guardians
     const secondaryGuardian = sIdx % 3 === 0 ? guardians[520 + (sIdx % 280)]! : null;
 
+    // Ensure demo guardian grd_001 has a 2nd active-route sibling on Lekki Heights (stu_005 on rte_05)
+    if (sIdx === 4 && !guardians[0]!.studentIds.includes("stu_005")) {
+      // Linked below
+    }
+
     const firstName = pick(NIGERIAN_FIRST_NAMES, sIdx + 4);
     const lastName = primaryGuardian.name.split(" ")[1] ?? pick(NIGERIAN_LAST_NAMES, sIdx);
     const studentId = `stu_${String(sIdx + 1).padStart(3, "0")}`;
@@ -334,6 +346,10 @@ export function createSeededDatabase(): MockDatabaseState {
     if (secondaryGuardian) {
       guardianIds.push(secondaryGuardian.id);
       secondaryGuardian.studentIds.push(studentId);
+    }
+    if (studentId === "stu_005" && !guardianIds.includes(guardians[0]!.id)) {
+      guardianIds.push(guardians[0]!.id);
+      guardians[0]!.studentIds.push(studentId);
     }
 
     return {
@@ -761,6 +777,93 @@ export function createSeededDatabase(): MockDatabaseState {
     };
   }
 
+  // 17. Parent share links, alerts feed, preferences & pass overrides
+  const demoChild1 = students[0]!;
+  const demoChild2 = students[4]!;
+  const shareLinks: ShareTrackingLink[] = [
+    {
+      id: "shr_demo_01",
+      token: "trk_demo_amara",
+      studentId: demoChild1.id,
+      studentName: demoChild1.fullName,
+      label: "Auntie Nkechi — Afternoon Pickup",
+      expiresAt: new Date(now + 6 * 3600_000).toISOString(),
+      active: true,
+      createdAt: new Date(now - 3600_000).toISOString(),
+    },
+    {
+      id: "shr_demo_02",
+      token: "trk_demo_sibling",
+      studentId: demoChild2.id,
+      studentName: demoChild2.fullName,
+      label: "Family Driver — Morning Run",
+      expiresAt: new Date(now + 12 * 3600_000).toISOString(),
+      active: true,
+      createdAt: new Date(now - 7200_000).toISOString(),
+    },
+  ];
+
+  const parentAlerts: ParentAlertItem[] = [
+    {
+      id: "pal_01",
+      studentId: demoChild1.id,
+      studentName: demoChild1.fullName,
+      type: "approaching",
+      title: "Bus 01 approaching your stop",
+      body: "Admiralty Way Morning Express is 6 minutes from Admiralty Way Stop 2.",
+      createdAt: new Date(now - 4 * 60_000).toISOString(),
+      read: false,
+    },
+    {
+      id: "pal_02",
+      studentId: demoChild1.id,
+      studentName: demoChild1.fullName,
+      type: "boarded",
+      title: "Morning trip started",
+      body: `${demoChild1.firstName}'s bus departed Lekki depot on schedule.`,
+      createdAt: new Date(now - 18 * 60_000).toISOString(),
+      read: false,
+    },
+    {
+      id: "pal_03",
+      studentId: demoChild2.id,
+      studentName: demoChild2.fullName,
+      type: "boarded",
+      title: `${demoChild2.firstName} boarded Bus 05`,
+      body: "Checked in by bus attendant at Opebi Road Stop 1.",
+      createdAt: new Date(now - 42 * 60_000).toISOString(),
+      read: true,
+    },
+    {
+      id: "pal_04",
+      studentId: demoChild1.id,
+      studentName: demoChild1.fullName,
+      type: "announcement",
+      title: "Drop-off code reminder",
+      body: "Have your 4-digit drop-off pass or QR ready at afternoon pickup.",
+      createdAt: new Date(now - 3 * 3600_000).toISOString(),
+      read: true,
+    },
+  ];
+
+  const parentPrefs: ParentNotificationPrefs = {
+    pushEnabled: true,
+    whatsappEnabled: true,
+    smsEnabled: false,
+    approachingMinutes: 5,
+  };
+
+  const passOverrides: Record<string, { code: string; expiresAt: string }> = {
+    [demoChild1.id]: {
+      code: demoChild1.pickupCode,
+      expiresAt: new Date(now + 15 * 60_000).toISOString(),
+    },
+    [demoChild2.id]: {
+      code: demoChild2.pickupCode,
+      expiresAt: new Date(now + 15 * 60_000).toISOString(),
+    },
+  };
+
   return {
     schools,
     buses,
@@ -778,6 +881,10 @@ export function createSeededDatabase(): MockDatabaseState {
     announcements,
     absences,
     pickupPersons,
+    shareLinks,
+    parentAlerts,
+    parentPrefs,
+    passOverrides,
     schoolSettings,
     roles,
     users,

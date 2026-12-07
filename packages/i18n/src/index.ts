@@ -1,10 +1,6 @@
 import i18n from "i18next";
 import { I18nextProvider, initReactI18next, useTranslation } from "react-i18next";
 import en from "./locales/en.json";
-import pcm from "./locales/pcm.json";
-import ha from "./locales/ha.json";
-import yo from "./locales/yo.json";
-import ig from "./locales/ig.json";
 import { DEFAULT_LOCALE } from "./formatters";
 
 export const SUPPORTED_LOCALES = [
@@ -19,17 +15,30 @@ export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number]["code"];
 
 export const LOCALE_STORAGE_KEY = "busride_locale";
 
-const resources = {
-  en: { translation: en },
-  pcm: { translation: pcm },
-  ha: { translation: ha },
-  yo: { translation: yo },
-  ig: { translation: ig },
+const localeLoaders: Record<SupportedLocale, () => Promise<Record<string, unknown>>> = {
+  en: async () => en as unknown as Record<string, unknown>,
+  pcm: async () => (await import("./locales/pcm.json")).default as unknown as Record<string, unknown>,
+  ha: async () => (await import("./locales/ha.json")).default as unknown as Record<string, unknown>,
+  yo: async () => (await import("./locales/yo.json")).default as unknown as Record<string, unknown>,
+  ig: async () => (await import("./locales/ig.json")).default as unknown as Record<string, unknown>,
 };
+
+export async function loadLocaleBundle(lng: string): Promise<SupportedLocale> {
+  const code = (
+    SUPPORTED_LOCALES.some((item) => item.code === lng) ? lng : "en"
+  ) as SupportedLocale;
+  if (!i18n.hasResourceBundle(code, "translation")) {
+    const bundle = await localeLoaders[code]();
+    i18n.addResourceBundle(code, "translation", bundle, true, true);
+  }
+  return code;
+}
 
 if (!i18n.isInitialized) {
   void i18n.use(initReactI18next).init({
-    resources,
+    resources: {
+      en: { translation: en },
+    },
     lng: DEFAULT_LOCALE,
     fallbackLng: "en",
     interpolation: {
@@ -39,6 +48,12 @@ if (!i18n.isInitialized) {
       useSuspense: false,
     },
   });
+
+  const rawChangeLanguage = i18n.changeLanguage.bind(i18n);
+  i18n.changeLanguage = (async (lng?: string, callback?: Parameters<typeof rawChangeLanguage>[1]) => {
+    const target = lng ? await loadLocaleBundle(lng) : undefined;
+    return rawChangeLanguage(target, callback);
+  }) as typeof i18n.changeLanguage;
 
   if (typeof window !== "undefined") {
     i18n.on("languageChanged", (lng) => {

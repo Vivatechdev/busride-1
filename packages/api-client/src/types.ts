@@ -433,3 +433,61 @@ export interface ImportStudentRowInput {
   guardianName: string;
   guardianPhone: string;
 }
+
+export interface ParentChildSummary {
+  student: Student;
+  school: School;
+  route: Route | null;
+  stop: RouteStop | null;
+  bus: Bus | null;
+  activeTrip: LiveBusPosition | null;
+}
+
+export interface ShareTrackingLink {
+  id: string;
+  token: string;
+  studentId: string;
+  studentName: string;
+  label: string;
+  expiresAt: string;
+  active: boolean;
+  createdAt: string;
+}
+
+export interface PublicTrackingPayload {
+  token: string;
+  expiresAt: string;
+  child: Pick<Student, "id" | "firstName" | "fullName" | "grade">;
+  school: Pick<School, "id" | "name" | "primaryColor" | "logoText" | "phone">;
+  stop: RouteStop | null;
+  liveBus: LiveBusPosition | null;
+}
+
+export interface ParentAlertItem {
+  id: string;
+  studentId: string;
+  studentName: string;
+  type: "approaching" | "boarded" | "dropped" | "delay" | "announcement";
+  title: string;
+  body: string;
+  createdAt: string;
+  read: boolean;
+}
+
+export interface ParentNotificationPrefs {
+  pushEnabled: boolean;
+  whatsappEnabled: boolean;
+  smsEnabled: boolean;
+  approachingMinutes: number;
+}
+
+export interface DropoffPassPayload {
+  studentId: string;
+  studentName: string;
+  grade: string;
+  schoolName: string;
+  stopName: string;
+  code: string;
+  qrPayload: string;
+  expiresAt: string;
+}
