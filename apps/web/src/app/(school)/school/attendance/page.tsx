@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Clock } from "lucide-react";
 import {
   useAbsences,
   useRoutes,
@@ -133,6 +133,7 @@ export default function SchoolAttendancePage() {
               <Button
                 size="sm"
                 variant="outline"
+                loading={updateAbsence.isPending}
                 onClick={async () => {
                   await updateAbsence.mutateAsync({
                     id: row.original.id,

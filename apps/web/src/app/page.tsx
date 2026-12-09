@@ -40,10 +40,12 @@ import {
   useAuth,
   useTheme,
 } from "@busride/ui";
+import { triggerNavigationFeedback } from "@/components/navigation-feedback";
 
 export default function HomePage() {
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [openingRole, setOpeningRole] = useState<RoleId | null>(null);
   const { demoUsers, switchUser } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const { data: liveRes } = useLiveBuses();
@@ -57,12 +59,19 @@ export default function HomePage() {
   const passThrough = pricingRes?.data.parentPassThrough;
 
   const openWorkspaceAs = async (targetRole: RoleId) => {
-    const matching = demoUsers.find((u) => u.role === targetRole);
-    if (matching) {
-      await switchUser(matching.id);
-      toast.success(matching.name);
+    setOpeningRole(targetRole);
+    const targetRoute = getHomeRouteForRole(targetRole);
+    triggerNavigationFeedback(targetRoute);
+    try {
+      const matching = demoUsers.find((u) => u.role === targetRole);
+      if (matching) {
+        await switchUser(matching.id);
+        toast.success(matching.name);
+      }
+      router.push(targetRoute);
+    } catch {
+      setOpeningRole(null);
     }
-    router.push(getHomeRouteForRole(targetRole));
   };
 
   return (
@@ -118,6 +127,8 @@ export default function HomePage() {
             <Button
               size="sm"
               className="hidden md:inline-flex"
+              loading={openingRole === "school_owner"}
+              disabled={openingRole !== null}
               onClick={() => void openWorkspaceAs("school_owner")}
             >
               {t("common.openDashboard")}
@@ -169,6 +180,8 @@ export default function HomePage() {
               </Button>
               <Button
                 size="sm"
+                loading={openingRole === "school_owner"}
+                disabled={openingRole !== null}
                 onClick={() => {
                   setMobileMenuOpen(false);
                   void openWorkspaceAs("school_owner");
@@ -200,11 +213,22 @@ export default function HomePage() {
             </p>
 
             <div className="flex flex-wrap items-center gap-2.5 pt-1 sm:gap-3">
-              <Button size="lg" onClick={() => void openWorkspaceAs("school_owner")}>
+              <Button
+                size="lg"
+                loading={openingRole === "school_owner"}
+                disabled={openingRole !== null}
+                onClick={() => void openWorkspaceAs("school_owner")}
+              >
                 {t("home.hero.ctaSchool")}
                 <ArrowRight className="h-4 w-4" />
               </Button>
-              <Button size="lg" variant="outline" onClick={() => void openWorkspaceAs("guardian")}>
+              <Button
+                size="lg"
+                variant="outline"
+                loading={openingRole === "guardian"}
+                disabled={openingRole !== null}
+                onClick={() => void openWorkspaceAs("guardian")}
+              >
                 <Smartphone className="h-4 w-4 text-primary" />
                 {t("home.hero.ctaParent")}
               </Button>
@@ -428,12 +452,16 @@ export default function HomePage() {
               <div className="mt-7 flex flex-wrap gap-2.5">
                 <Button
                   className="flex-1"
+                  loading={openingRole === "school_owner"}
+                  disabled={openingRole !== null}
                   onClick={() => void openWorkspaceAs("school_owner")}
                 >
                   {t("home.portals.schoolOpen")}
                 </Button>
                 <Button
                   variant="outline"
+                  loading={openingRole === "school_viewer"}
+                  disabled={openingRole !== null}
                   onClick={() => void openWorkspaceAs("school_viewer")}
                 >
                   {t("home.portals.schoolViewer")}
@@ -459,7 +487,12 @@ export default function HomePage() {
                 </p>
               </div>
               <div className="mt-7">
-                <Button className="w-full" onClick={() => void openWorkspaceAs("guardian")}>
+                <Button
+                  className="w-full"
+                  loading={openingRole === "guardian"}
+                  disabled={openingRole !== null}
+                  onClick={() => void openWorkspaceAs("guardian")}
+                >
                   {t("home.portals.parentOpen")}
                 </Button>
               </div>

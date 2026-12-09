@@ -228,7 +228,7 @@ export default function SchoolSettingsPage() {
                   </div>
 
                   <div className="pt-2">
-                    <Button type="submit" disabled={updateSettings.isPending}>
+                    <Button type="submit" loading={updateSettings.isPending}>
                       <Save className="h-4 w-4" />
                       {t("schoolSettings.saveSettings")}
                     </Button>

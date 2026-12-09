@@ -15,6 +15,7 @@ import {
   Eye,
   EyeOff,
   Flag,
+  Loader2,
   WifiOff,
 } from "lucide-react";
 import { useRevealPii, type BusLiveStatus } from "@busride/api-client";
@@ -56,17 +57,47 @@ export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean;
+  loading?: boolean;
+  loadingText?: string;
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
+  (
+    {
+      className,
+      variant,
+      size,
+      asChild = false,
+      loading = false,
+      loadingText,
+      disabled,
+      children,
+      ...props
+    },
+    ref,
+  ) => {
     const Comp = asChild ? Slot : "button";
+    const isIcon = size === "icon";
+
     return (
       <Comp
         ref={ref}
         className={cn(buttonVariants({ variant, size, className }))}
+        disabled={asChild ? undefined : disabled || loading}
+        aria-busy={loading || undefined}
         {...props}
-      />
+      >
+        {asChild ? (
+          children
+        ) : loading ? (
+          <>
+            <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
+            {!isIcon && <span>{loadingText ?? children}</span>}
+          </>
+        ) : (
+          children
+        )}
+      </Comp>
     );
   },
 );

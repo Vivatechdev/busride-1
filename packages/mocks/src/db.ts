@@ -6,10 +6,13 @@ const SNAPSHOT_KEY = "current";
 
 let memoryDb: MockDatabaseState | null = null;
 let hydrationPromise: Promise<MockDatabaseState> | null = null;
+let cachedIdbPromise: Promise<IDBDatabase | null> | null = null;
+let persistTimer: ReturnType<typeof setTimeout> | null = null;
 
 function openIndexedDb(): Promise<IDBDatabase | null> {
   if (typeof indexedDB === "undefined") return Promise.resolve(null);
-  return new Promise((resolve) => {
+  if (cachedIdbPromise) return cachedIdbPromise;
+  cachedIdbPromise = new Promise((resolve) => {
     try {
       const request = indexedDB.open(DB_NAME, 1);
       request.onupgradeneeded = () => {
@@ -19,11 +22,16 @@ function openIndexedDb(): Promise<IDBDatabase | null> {
         }
       };
       request.onsuccess = () => resolve(request.result);
-      request.onerror = () => resolve(null);
+      request.onerror = () => {
+        cachedIdbPromise = null;
+        resolve(null);
+      };
     } catch {
+      cachedIdbPromise = null;
       resolve(null);
     }
   });
+  return cachedIdbPromise;
 }
 
 async function readSnapshotFromIdb(): Promise<MockDatabaseState | null> {
@@ -58,6 +66,19 @@ async function writeSnapshotToIdb(state: MockDatabaseState): Promise<void> {
   });
 }
 
+function scheduleBackgroundPersist(): void {
+  if (!memoryDb || typeof indexedDB === "undefined") return;
+  if (persistTimer) {
+    clearTimeout(persistTimer);
+  }
+  persistTimer = setTimeout(() => {
+    persistTimer = null;
+    if (memoryDb) {
+      void writeSnapshotToIdb(memoryDb);
+    }
+  }, 150);
+}
+
 export async function ensureMockDb(): Promise<MockDatabaseState> {
   if (memoryDb) return memoryDb;
   if (!hydrationPromise) {
@@ -68,7 +89,7 @@ export async function ensureMockDb(): Promise<MockDatabaseState> {
         return memoryDb;
       }
       memoryDb = createSeededDatabase();
-      await writeSnapshotToIdb(memoryDb);
+      scheduleBackgroundPersist();
       return memoryDb;
     })();
   }
@@ -83,12 +104,14 @@ export function getMockDbSync(): MockDatabaseState {
 }
 
 export async function persistMockDb(): Promise<void> {
-  if (memoryDb) {
-    await writeSnapshotToIdb(memoryDb);
-  }
+  scheduleBackgroundPersist();
 }
 
 export async function resetMockDb(): Promise<MockDatabaseState> {
+  if (persistTimer) {
+    clearTimeout(persistTimer);
+    persistTimer = null;
+  }
   memoryDb = createSeededDatabase();
   hydrationPromise = Promise.resolve(memoryDb);
   await writeSnapshotToIdb(memoryDb);

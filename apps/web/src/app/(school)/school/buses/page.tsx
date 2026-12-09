@@ -403,7 +403,7 @@ export default function SchoolBusesPage() {
               <Button type="button" variant="outline" onClick={() => setDrawerOpen(false)}>
                 {t("common.cancel")}
               </Button>
-              <Button type="submit" disabled={createBus.isPending || updateBus.isPending}>
+              <Button type="submit" loading={createBus.isPending || updateBus.isPending}>
                 {t("schoolBuses.saveBus")}
               </Button>
             </div>

@@ -17,14 +17,18 @@ import {
   Label,
   toast,
 } from "@busride/ui";
+import { triggerNavigationFeedback } from "@/components/navigation-feedback";
 
 export default function VerifyOtpPage() {
   const router = useRouter();
   const { t } = useTranslation();
   const [otp, setOtp] = useState("123456");
+  const [verifying, setVerifying] = useState(false);
 
   const handleVerify = (e: React.FormEvent) => {
     e.preventDefault();
+    setVerifying(true);
+    triggerNavigationFeedback("/p/home");
     toast.success(t("auth.verifyContinue"));
     router.push("/p/home");
   };
@@ -51,7 +55,7 @@ export default function VerifyOtpPage() {
                 className="text-center font-mono text-lg tracking-[0.35em]"
               />
             </div>
-            <Button type="submit" className="w-full" size="lg">
+            <Button type="submit" className="w-full" size="lg" loading={verifying}>
               <CheckCircle2 className="h-4 w-4" />
               {t("auth.verifyContinue")}
             </Button>

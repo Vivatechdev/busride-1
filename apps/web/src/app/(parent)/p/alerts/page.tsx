@@ -45,6 +45,7 @@ export default function ParentAlertsPage() {
                   size="sm"
                   variant="outline"
                   className="min-h-[44px]"
+                  loading={markRead.isPending}
                   onClick={async () => {
                     await markRead.mutateAsync({ id: "mark-all-read" });
                     toast.success(t("parentAlerts.toastMarkedAll"));
@@ -99,6 +100,7 @@ export default function ParentAlertsPage() {
                         size="sm"
                         variant="ghost"
                         className="min-h-[44px]"
+                        disabled={markRead.isPending}
                         onClick={() => void markRead.mutateAsync({ id: al.id, read: true })}
                       >
                         <Check className="h-4 w-4" />

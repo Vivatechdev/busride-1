@@ -315,7 +315,7 @@ export default function ParentPickupPage() {
                 >
                   {t("common.cancel")}
                 </Button>
-                <Button type="submit" className="min-h-[44px]" disabled={createPerson.isPending}>
+                <Button type="submit" className="min-h-[44px]" loading={createPerson.isPending}>
                   {t("parentPickup.savePerson")}
                 </Button>
               </div>
@@ -380,7 +380,7 @@ export default function ParentPickupPage() {
                 >
                   {t("common.cancel")}
                 </Button>
-                <Button type="submit" className="min-h-[44px]" disabled={createLink.isPending}>
+                <Button type="submit" className="min-h-[44px]" loading={createLink.isPending}>
                   {t("parentPickup.generateBtn")}
                 </Button>
               </div>

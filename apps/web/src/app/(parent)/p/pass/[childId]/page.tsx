@@ -135,7 +135,7 @@ export default function ParentDropoffPassPage() {
                   <Button
                     variant="outline"
                     className="min-h-[44px] w-full"
-                    disabled={regenerate.isPending}
+                    loading={regenerate.isPending}
                     onClick={async () => {
                       await regenerate.mutateAsync(childId);
                       toast.success(t("parentPass.toastRegenerated"));

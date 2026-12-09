@@ -153,7 +153,7 @@ export default function SchoolRouteEditorPage() {
           </div>
 
           <Can permission="routes:manage">
-            <Button onClick={handleSaveRoute} disabled={updateRoute.isPending}>
+            <Button onClick={handleSaveRoute} loading={updateRoute.isPending}>
               <Save className="h-4 w-4" />
               {t("schoolRouteEditor.saveRoute")}
             </Button>

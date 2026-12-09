@@ -245,7 +245,7 @@ export default function ParentSettingsPage() {
                     <Button
                       className="min-h-[44px] w-full"
                       onClick={() => void handleSave()}
-                      disabled={updatePrefs.isPending}
+                      loading={updatePrefs.isPending}
                     >
                       {t("parentSettings.savePrefs")}
                     </Button>

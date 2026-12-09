@@ -16,7 +16,7 @@ export async function startBrowserMocks(): Promise<void> {
 
   if ("serviceWorker" in navigator && !navigator.serviceWorker.controller) {
     await new Promise<void>((resolve) => {
-      const timer = setTimeout(resolve, 600);
+      const timer = setTimeout(resolve, 150);
       navigator.serviceWorker.addEventListener(
         "controllerchange",
         () => {

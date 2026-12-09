@@ -199,7 +199,7 @@ export default function SchoolAnnouncementsPage() {
                   <Button
                     type="submit"
                     className="w-full"
-                    disabled={createAnnouncement.isPending}
+                    loading={createAnnouncement.isPending}
                   >
                     <Send className="h-4 w-4" />
                     {scheduleMode === "later"

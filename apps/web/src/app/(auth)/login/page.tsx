@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Globe, KeyRound, Moon, ShieldCheck, Sun } from "lucide-react";
+import { ArrowRight, Globe, KeyRound, Loader2, Moon, ShieldCheck, Sun } from "lucide-react";
 import { SUPPORTED_LOCALES, useTranslation } from "@busride/i18n";
 import {
   Badge,
@@ -21,6 +21,7 @@ import {
   useAuth,
   useTheme,
 } from "@busride/ui";
+import { triggerNavigationFeedback } from "@/components/navigation-feedback";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -29,13 +30,22 @@ export default function LoginPage() {
   const { t, i18n } = useTranslation();
   const [phone, setPhone] = useState("+234 803 000 1234");
   const [selectedUserId, setSelectedUserId] = useState("");
+  const [loadingUserId, setLoadingUserId] = useState<string | null>(null);
+  const [continuingOtp, setContinuingOtp] = useState(false);
 
   const handleRoleSignIn = async (userId: string) => {
-    await switchUser(userId);
-    const picked = demoUsers.find((u) => u.id === userId);
-    if (picked) {
-      toast.success(picked.name);
-      router.push(getHomeRouteForRole(picked.role));
+    setLoadingUserId(userId);
+    try {
+      await switchUser(userId);
+      const picked = demoUsers.find((u) => u.id === userId);
+      if (picked) {
+        const target = getHomeRouteForRole(picked.role);
+        triggerNavigationFeedback(target);
+        toast.success(picked.name);
+        router.push(target);
+      }
+    } catch {
+      setLoadingUserId(null);
     }
   };
 
@@ -95,7 +105,14 @@ export default function LoginPage() {
               </div>
               <Button
                 className="w-full"
-                onClick={() => router.push(`/verify-otp?phone=${encodeURIComponent(phone)}`)}
+                loading={continuingOtp}
+                disabled={loadingUserId !== null}
+                onClick={() => {
+                  const target = `/verify-otp?phone=${encodeURIComponent(phone)}`;
+                  setContinuingOtp(true);
+                  triggerNavigationFeedback(target);
+                  router.push(target);
+                }}
               >
                 <KeyRound className="h-4 w-4" />
                 {t("auth.continueOtp")}
@@ -119,11 +136,12 @@ export default function LoginPage() {
                   <button
                     key={account.id}
                     type="button"
+                    disabled={loadingUserId !== null || continuingOtp}
                     onClick={() => {
                       setSelectedUserId(account.id);
                       void handleRoleSignIn(account.id);
                     }}
-                    className={`flex flex-col items-start justify-between rounded-xl border p-3 text-left transition ${
+                    className={`flex flex-col items-start justify-between rounded-xl border p-3 text-left transition disabled:opacity-70 ${
                       isActive
                         ? "border-primary bg-primary-soft shadow-sm"
                         : "border-border bg-surface hover:border-primary/40 hover:bg-primary-soft/40"
@@ -133,7 +151,11 @@ export default function LoginPage() {
                       <span className="truncate text-sm font-bold text-foreground">
                         {account.name}
                       </span>
-                      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-primary" />
+                      {loadingUserId === account.id ? (
+                        <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-primary" />
+                      ) : (
+                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-primary" />
+                      )}
                     </div>
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                       <Badge variant="soft">{account.role}</Badge>

@@ -608,7 +608,28 @@ export function useMarkParentAlertRead() {
           body: JSON.stringify({ read: payload.read ?? true }),
         },
       ),
-    onSuccess: () => {
+    onMutate: async (payload) => {
+      await qc.cancelQueries({ queryKey: ["parent-alerts"] });
+      const prev = qc.getQueryData<SingleResponse<ParentAlertItem[]>>(["parent-alerts"]);
+      if (prev?.data) {
+        const nextRead = payload.read ?? true;
+        qc.setQueryData<SingleResponse<ParentAlertItem[]>>(["parent-alerts"], {
+          ...prev,
+          data: prev.data.map((item) =>
+            payload.id === "mark-all-read" || item.id === payload.id
+              ? { ...item, read: nextRead }
+              : item,
+          ),
+        });
+      }
+      return { prev };
+    },
+    onError: (_err, _payload, ctx) => {
+      if (ctx?.prev) {
+        qc.setQueryData(["parent-alerts"], ctx.prev);
+      }
+    },
+    onSettled: () => {
       void qc.invalidateQueries({ queryKey: ["parent-alerts"] });
     },
   });

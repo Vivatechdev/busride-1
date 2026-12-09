@@ -80,7 +80,8 @@ export function paginateAndFilter<T extends object>(
     filtered = [...filtered].sort((a, b) => {
       const av = String((a as Record<string, unknown>)[key] ?? "");
       const bv = String((b as Record<string, unknown>)[key] ?? "");
-      return desc ? bv.localeCompare(av) : av.localeCompare(bv);
+      if (av === bv) return 0;
+      return desc ? (bv > av ? 1 : -1) : av > bv ? 1 : -1;
     });
   }
 
@@ -394,13 +395,16 @@ export async function handleMockGet(
     const guardian = db.guardians.find((g) => g.id === guardianId) ?? db.guardians[0];
     const childIds = new Set(guardian?.studentIds ?? ["stu_001"]);
     const liveBuses = getLiveBusPositions();
+    const schoolsById = new Map(db.schools.map((sc) => [sc.id, sc]));
+    const routesById = new Map(db.routes.map((r) => [r.id, r]));
+    const busesById = new Map(db.buses.map((b) => [b.id, b]));
     const children: ParentChildSummary[] = db.students
       .filter((s) => childIds.has(s.id))
       .map((student) => {
-        const school = db.schools.find((sc) => sc.id === student.schoolId) ?? db.schools[0]!;
-        const route = db.routes.find((r) => r.id === student.routeId) ?? null;
+        const school = schoolsById.get(student.schoolId) ?? db.schools[0]!;
+        const route = student.routeId ? routesById.get(student.routeId) ?? null : null;
         const stop = route?.stops.find((st) => st.id === student.stopId) ?? null;
-        const bus = route?.busId ? db.buses.find((b) => b.id === route.busId) ?? null : null;
+        const bus = route?.busId ? busesById.get(route.busId) ?? null : null;
         const activeTrip =
           liveBuses.find((lb) => lb.routeId === student.routeId) ??
           liveBuses.find((lb) => lb.busId === bus?.id) ??

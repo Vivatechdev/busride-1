@@ -336,7 +336,7 @@ export default function SchoolStaffPage() {
               <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>
                 {t("common.cancel")}
               </Button>
-              <Button type="submit" disabled={createDriver.isPending || createAttendant.isPending}>
+              <Button type="submit" loading={createDriver.isPending || createAttendant.isPending}>
                 {t("schoolStaff.saveMember")}
               </Button>
             </div>

@@ -207,15 +207,17 @@ export function ConfirmDialog({
         </div>
 
         <div className="mt-6 flex justify-end gap-2">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button variant="outline" disabled={submitting} onClick={() => onOpenChange(false)}>
             {t("common.cancel")}
           </Button>
           <Button
             variant={destructive ? "destructive" : "default"}
             disabled={!canSubmit}
+            loading={submitting}
+            loadingText={t("common.working")}
             onClick={handleConfirm}
           >
-            {submitting ? t("common.working") : confirmLabel}
+            {confirmLabel}
           </Button>
         </div>
       </DialogContent>

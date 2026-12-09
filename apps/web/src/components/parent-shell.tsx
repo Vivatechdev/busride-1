@@ -7,6 +7,7 @@ import {
   Bell,
   Download,
   Home,
+  Loader2,
   MapPin,
   Settings,
   ShieldCheck,
@@ -15,6 +16,7 @@ import {
 import { useParentChildren } from "@busride/api-client";
 import { useTranslation } from "@busride/i18n";
 import { Button, ParentShell, useAuth, type NavItem } from "@busride/ui/parent-ui";
+import { usePendingHref } from "@/components/navigation-feedback";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -88,6 +90,7 @@ export function ParentAppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { user } = useAuth();
   const { t } = useTranslation();
+  const pendingHref = usePendingHref();
   const { data: childrenRes } = useParentChildren(user?.id === "usr_guardian_1" ? "grd_001" : "grd_001");
   const [isOffline, setIsOffline] = useState(false);
   const { canInstall, triggerInstall, dismissInstall } = usePwaInstallPrompt();
@@ -152,9 +155,18 @@ export function ParentAppShell({ children }: { children: React.ReactNode }) {
       navItems={navItems}
       renderLink={(item, className) => {
         const Icon = item.icon;
+        const isPending = pendingHref === item.href;
         return (
-          <Link href={item.href} className={className}>
-            <Icon className="h-5 w-5 shrink-0" />
+          <Link
+            href={item.href}
+            aria-busy={isPending || undefined}
+            className={isPending ? `${className} bg-primary-soft/60 text-primary` : className}
+          >
+            {isPending ? (
+              <Loader2 className="h-5 w-5 shrink-0 animate-spin text-primary" />
+            ) : (
+              <Icon className="h-5 w-5 shrink-0" />
+            )}
             <span className="truncate">{item.label}</span>
           </Link>
         );

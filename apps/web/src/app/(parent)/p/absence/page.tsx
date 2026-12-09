@@ -196,7 +196,7 @@ function ParentAbsenceContent() {
                     <Button
                       type="submit"
                       className="min-h-[44px] w-full"
-                      disabled={createAbsence.isPending}
+                      loading={createAbsence.isPending}
                     >
                       {t("parentAbsence.submitBtn")}
                     </Button>

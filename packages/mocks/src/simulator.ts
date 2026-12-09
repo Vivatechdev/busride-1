@@ -81,13 +81,16 @@ export function getLiveBusPositions(): LiveBusPosition[] {
   advanceSimulator(false);
   const db = getMockDbSync();
   const activeTrips = db.trips.slice(0, 8);
+  const busesById = new Map(db.buses.map((b) => [b.id, b]));
+  const routesById = new Map(db.routes.map((r) => [r.id, r]));
+  const schoolsById = new Map(db.schools.map((s) => [s.id, s]));
   const now = Date.now();
 
   return activeTrips.map((trip) => {
     const state = simStates.get(trip.id)!;
-    const bus = db.buses.find((b) => b.id === trip.busId)!;
-    const route = db.routes.find((r) => r.id === trip.routeId)!;
-    const school = db.schools.find((s) => s.id === trip.schoolId)!;
+    const bus = busesById.get(trip.busId) ?? db.buses[0]!;
+    const route = routesById.get(trip.routeId) ?? db.routes[0]!;
+    const school = schoolsById.get(trip.schoolId) ?? db.schools[0]!;
 
     const polyline: Array<[number, number]> = route.stops.map((s) => [s.lat, s.lng]);
     const pos = interpolateAlongStops(polyline, state.progress);

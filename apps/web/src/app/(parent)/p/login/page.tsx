@@ -19,6 +19,7 @@ import {
   useAuth,
   useTheme,
 } from "@busride/ui/parent-ui";
+import { triggerNavigationFeedback } from "@/components/navigation-feedback";
 
 export default function ParentOtpLoginPage() {
   const router = useRouter();
@@ -30,6 +31,7 @@ export default function ParentOtpLoginPage() {
   const [step, setStep] = useState<"phone" | "otp">("phone");
   const [otp, setOtp] = useState("");
   const [cooldown, setCooldown] = useState(0);
+  const [submittingMode, setSubmittingMode] = useState<"verify" | "demo" | null>(null);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -54,13 +56,25 @@ export default function ParentOtpLoginPage() {
       toast.error(t("parentLogin.errOtp"));
       return;
     }
-    await switchUser("usr_guardian_1");
-    router.push("/p/home");
+    setSubmittingMode("verify");
+    triggerNavigationFeedback("/p/home");
+    try {
+      await switchUser("usr_guardian_1");
+      router.push("/p/home");
+    } catch {
+      setSubmittingMode(null);
+    }
   };
 
   const handleDemoSignIn = async () => {
-    await switchUser("usr_guardian_1");
-    router.push("/p/home");
+    setSubmittingMode("demo");
+    triggerNavigationFeedback("/p/home");
+    try {
+      await switchUser("usr_guardian_1");
+      router.push("/p/home");
+    } catch {
+      setSubmittingMode(null);
+    }
   };
 
   return (
@@ -142,7 +156,12 @@ export default function ParentOtpLoginPage() {
                   <p className="text-xs text-muted-foreground">{t("parentLogin.otpHint")}</p>
                 </div>
 
-                <Button type="submit" className="min-h-[44px] w-full">
+                <Button
+                  type="submit"
+                  className="min-h-[44px] w-full"
+                  loading={submittingMode === "verify"}
+                  disabled={submittingMode !== null}
+                >
                   {t("parentLogin.verifyBtn")}
                 </Button>
 
@@ -176,6 +195,8 @@ export default function ParentOtpLoginPage() {
                 type="button"
                 variant="soft"
                 className="min-h-[44px] w-full"
+                loading={submittingMode === "demo"}
+                disabled={submittingMode !== null}
                 onClick={() => void handleDemoSignIn()}
               >
                 {t("parentLogin.demoQuickBtn")}

@@ -246,7 +246,7 @@ export default function SchoolUsersPage() {
               <Button type="button" variant="outline" onClick={() => setInviteOpen(false)}>
                 {t("common.cancel")}
               </Button>
-              <Button type="submit" disabled={inviteUser.isPending}>
+              <Button type="submit" loading={inviteUser.isPending}>
                 {t("schoolUsers.sendInvite")}
               </Button>
             </div>

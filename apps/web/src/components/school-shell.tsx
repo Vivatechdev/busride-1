@@ -11,6 +11,7 @@ import {
   CreditCard,
   History,
   LayoutDashboard,
+  Loader2,
   Megaphone,
   Radio,
   Route,
@@ -22,6 +23,7 @@ import {
 import type { PermissionString } from "@busride/api-client";
 import { useTranslation } from "@busride/i18n";
 import { AdminShell, useAuth, type NavItem } from "@busride/ui";
+import { usePendingHref } from "@/components/navigation-feedback";
 
 interface SchoolNavConfig {
   href: string;
@@ -56,6 +58,7 @@ export function SchoolAdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { can } = useAuth();
   const { t } = useTranslation();
+  const pendingHref = usePendingHref();
 
   const visibleItems: NavItem[] = SCHOOL_NAV_ITEMS.filter((item) => can(item.permission)).map(
     (item) => ({
@@ -74,16 +77,22 @@ export function SchoolAdminShell({ children }: { children: React.ReactNode }) {
       navItems={visibleItems}
       renderLink={(item, className, onClick, collapsed) => {
         const Icon = item.icon;
+        const isPending = pendingHref === item.href;
         return (
           <Link
             href={item.href}
-            className={className}
+            className={isPending ? `${className} opacity-90 ring-1 ring-primary/40` : className}
+            aria-busy={isPending || undefined}
             onClick={onClick}
             title={collapsed ? item.label : undefined}
             aria-label={collapsed ? item.label : undefined}
           >
             <span className="flex min-w-0 items-center gap-2.5">
-              <Icon className="h-4 w-4 shrink-0" />
+              {isPending ? (
+                <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" />
+              ) : (
+                <Icon className="h-4 w-4 shrink-0" />
+              )}
               {!collapsed && <span className="truncate">{item.label}</span>}
             </span>
           </Link>

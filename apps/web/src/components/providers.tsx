@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, keepPreviousData } from "@tanstack/react-query";
 import { appEnv, type RoleId } from "@busride/api-client";
 import { I18nextProvider, LOCALE_STORAGE_KEY, i18n } from "@busride/i18n";
 import {
@@ -12,6 +12,7 @@ import {
   Toaster,
   getHomeRouteForRole,
 } from "@busride/ui/parent-ui";
+import { NavigationProgressBar, triggerNavigationFeedback } from "@/components/navigation-feedback";
 
 const DevPanel = dynamic(
   () => import("@busride/ui/dev-panel").then((mod) => mod.DevPanel),
@@ -32,7 +33,9 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       new QueryClient({
         defaultOptions: {
           queries: {
-            staleTime: 15_000,
+            staleTime: 60_000,
+            gcTime: 15 * 60_000,
+            placeholderData: keepPreviousData,
             retry: 1,
             refetchOnWindowFocus: false,
           },
@@ -91,6 +94,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
           <AuthProvider>
+            <NavigationProgressBar />
             {children}
             <Toaster />
             <DevPanel
@@ -100,7 +104,9 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
                   : undefined
               }
               onRoleNavigate={(role) => {
-                router.push(getHomeRouteForRole(role as RoleId));
+                const target = getHomeRouteForRole(role as RoleId);
+                triggerNavigationFeedback(target);
+                router.push(target);
               }}
             />
           </AuthProvider>

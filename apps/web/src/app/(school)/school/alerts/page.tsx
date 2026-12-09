@@ -26,6 +26,7 @@ export default function SchoolAlertsPage() {
   const [statusFilter, setStatusFilter] = useState("");
   const [selected, setSelected] = useState<Incident | null>(null);
   const [noteInput, setNoteInput] = useState("");
+  const [pendingKey, setPendingKey] = useState<string | null>(null);
 
   const { data: res, isLoading, isError, refetch } = useIncidents({
     status: statusFilter,
@@ -44,16 +45,22 @@ export default function SchoolAlertsPage() {
   }, [res]);
 
   const handleAction = async (inc: Incident, nextStatus: Incident["status"], notes?: string) => {
-    await updateIncident.mutateAsync({
-      id: inc.id,
-      status: nextStatus,
-      notes: notes ?? inc.notes,
-    });
-    toast.success(
-      t("schoolAlerts.toastMarked", { status: t(`status.${nextStatus}`) }),
-    );
-    setSelected(null);
-    setNoteInput("");
+    const key = notes !== undefined ? `note:${inc.id}` : `${inc.id}:${nextStatus}`;
+    setPendingKey(key);
+    try {
+      await updateIncident.mutateAsync({
+        id: inc.id,
+        status: nextStatus,
+        notes: notes ?? inc.notes,
+      });
+      toast.success(
+        t("schoolAlerts.toastMarked", { status: t(`status.${nextStatus}`) }),
+      );
+      setSelected(null);
+      setNoteInput("");
+    } finally {
+      setPendingKey(null);
+    }
   };
 
   return (
@@ -137,6 +144,8 @@ export default function SchoolAlertsPage() {
                           <Button
                             size="sm"
                             variant="outline"
+                            loading={pendingKey === `${inc.id}:acknowledged`}
+                            disabled={updateIncident.isPending}
                             onClick={() => void handleAction(inc, "acknowledged")}
                           >
                             {t("schoolAlerts.acknowledge")}
@@ -145,6 +154,8 @@ export default function SchoolAlertsPage() {
                         {inc.status !== "resolved" && (
                           <Button
                             size="sm"
+                            loading={pendingKey === `${inc.id}:resolved`}
+                            disabled={updateIncident.isPending}
                             onClick={() => void handleAction(inc, "resolved")}
                           >
                             <CheckCircle2 className="h-3.5 w-3.5" />
@@ -197,7 +208,7 @@ export default function SchoolAlertsPage() {
                 <Button type="button" variant="outline" onClick={() => setSelected(null)}>
                   {t("common.cancel")}
                 </Button>
-                <Button type="submit" disabled={updateIncident.isPending}>
+                <Button type="submit" loading={updateIncident.isPending}>
                   {t("schoolAlerts.saveNote")}
                 </Button>
               </div>

@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ChevronUp,
   KeyRound,
+  Loader2,
   RotateCcw,
 } from "lucide-react";
 import {
@@ -36,6 +37,8 @@ export function DevPanel({
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [pendingAction, setPendingAction] = useState<SimulatorTriggerAction | null>(null);
+  const [switchingRole, setSwitchingRole] = useState(false);
   const { t, i18n: activeI18n } = useTranslation();
   const { user, demoUsers, switchUser, forcedState, setForcedState } = useAuth();
   const { theme, toggleTheme } = useTheme();
@@ -43,8 +46,13 @@ export function DevPanel({
   const resetMocks = useResetMocks();
 
   const handleSimAction = async (action: SimulatorTriggerAction, label: string) => {
-    await triggerSim.mutateAsync({ action });
-    toast.success(label);
+    setPendingAction(action);
+    try {
+      await triggerSim.mutateAsync({ action });
+      toast.success(label);
+    } finally {
+      setPendingAction(null);
+    }
   };
 
   const handleReset = async () => {
@@ -85,19 +93,28 @@ export function DevPanel({
             {/* Workspace Access / Role Switcher */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between font-semibold text-foreground">
-                <span>{t("devPanel.roleSwitcher")}</span>
+                <span className="flex items-center gap-1.5">
+                  {t("devPanel.roleSwitcher")}
+                  {switchingRole && <Loader2 className="h-3 w-3 animate-spin text-primary" />}
+                </span>
                 <Badge variant="soft">{demoUsers.length}</Badge>
               </div>
               <select
                 aria-label={t("devPanel.roleSwitcher")}
+                disabled={switchingRole}
                 value={user?.id ?? ""}
                 onChange={async (e) => {
                   const nextId = e.target.value;
-                  await switchUser(nextId);
-                  const picked = demoUsers.find((u) => u.id === nextId);
-                  if (picked) {
-                    toast.success(`Access switched to ${picked.name} (${picked.role})`);
-                    onRoleNavigate?.(picked.role);
+                  setSwitchingRole(true);
+                  try {
+                    await switchUser(nextId);
+                    const picked = demoUsers.find((u) => u.id === nextId);
+                    if (picked) {
+                      toast.success(`Access switched to ${picked.name} (${picked.role})`);
+                      onRoleNavigate?.(picked.role);
+                    }
+                  } finally {
+                    setSwitchingRole(false);
                   }
                 }}
                 className="w-full rounded-lg border border-input bg-surface px-2.5 py-2 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
@@ -142,6 +159,8 @@ export function DevPanel({
                 <Button
                   size="sm"
                   variant="outline"
+                  loading={pendingAction === "delay"}
+                  disabled={triggerSim.isPending}
                   onClick={() => void handleSimAction("delay", "Bus 01 marked delayed")}
                 >
                   {t("devPanel.triggerDelay")}
@@ -149,6 +168,8 @@ export function DevPanel({
                 <Button
                   size="sm"
                   variant="outline"
+                  loading={pendingAction === "silent"}
+                  disabled={triggerSim.isPending}
                   onClick={() => void handleSimAction("silent", "Bus 01 marked silent")}
                 >
                   {t("devPanel.triggerSilent")}
@@ -156,6 +177,8 @@ export function DevPanel({
                 <Button
                   size="sm"
                   variant="outline"
+                  loading={pendingAction === "stale"}
+                  disabled={triggerSim.isPending}
                   onClick={() => void handleSimAction("stale", "Bus 01 GPS marked stale (>2m)")}
                 >
                   {t("devPanel.triggerStale")}
@@ -163,6 +186,8 @@ export function DevPanel({
                 <Button
                   size="sm"
                   variant="outline"
+                  loading={pendingAction === "early_end"}
+                  disabled={triggerSim.isPending}
                   onClick={() => void handleSimAction("early_end", "Bus 01 trip ended")}
                 >
                   {t("devPanel.triggerEarlyEnd")}
@@ -172,6 +197,8 @@ export function DevPanel({
                 size="sm"
                 variant="soft"
                 className="w-full"
+                loading={pendingAction === "recover"}
+                disabled={triggerSim.isPending}
                 onClick={() => void handleSimAction("recover", "All buses on normal schedule")}
               >
                 {t("devPanel.restoreFleet")}
@@ -202,7 +229,7 @@ export function DevPanel({
               variant="outline"
               className="w-full"
               onClick={handleReset}
-              disabled={resetMocks.isPending}
+              loading={resetMocks.isPending}
             >
               <RotateCcw className="h-3.5 w-3.5" />
               {t("devPanel.resetMocks")}

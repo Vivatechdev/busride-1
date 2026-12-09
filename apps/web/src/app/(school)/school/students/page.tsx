@@ -431,7 +431,7 @@ export default function SchoolStudentsPage() {
               <Button type="button" variant="outline" onClick={() => setAddOpen(false)}>
                 {t("common.cancel")}
               </Button>
-              <Button type="submit" disabled={createStudent.isPending}>
+              <Button type="submit" loading={createStudent.isPending}>
                 {t("schoolStudents.saveStudent")}
               </Button>
             </div>
@@ -623,7 +623,7 @@ export default function SchoolStudentsPage() {
                 {t("common.continue")}
               </Button>
             ) : (
-              <Button onClick={handleConfirmImport} disabled={importStudents.isPending}>
+              <Button onClick={handleConfirmImport} loading={importStudents.isPending}>
                 <Upload className="h-4 w-4" />
                 {t("schoolStudents.importBtn", { count: validImportRows.length })}
               </Button>

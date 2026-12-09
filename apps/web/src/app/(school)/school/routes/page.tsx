@@ -28,6 +28,7 @@ import {
   toast,
 } from "@busride/ui";
 import { useActiveSchoolId } from "@/components/school-shell";
+import { triggerNavigationFeedback } from "@/components/navigation-feedback";
 
 export default function SchoolRoutesPage() {
   const { t } = useTranslation();
@@ -73,7 +74,9 @@ export default function SchoolRoutesPage() {
     setCreateOpen(false);
     setName("");
     setCode("");
-    router.push(`/school/routes/${res.data.id}`);
+    const target = `/school/routes/${res.data.id}`;
+    triggerNavigationFeedback(target);
+    router.push(target);
   };
 
   return (
@@ -255,7 +258,7 @@ export default function SchoolRoutesPage() {
               <Button type="button" variant="outline" onClick={() => setCreateOpen(false)}>
                 {t("common.cancel")}
               </Button>
-              <Button type="submit" disabled={createRoute.isPending}>
+              <Button type="submit" loading={createRoute.isPending}>
                 {t("schoolRoutes.createAndEdit")}
               </Button>
             </div>
